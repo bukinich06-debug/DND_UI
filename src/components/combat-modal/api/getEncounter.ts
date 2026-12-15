@@ -1,10 +1,6 @@
-import type {
-  IApiEncounterResponse,
-  ICombatOutcome,
-  IEncounter,
-} from "../types"
+import type { IApiEncounterResponse, ICombatOutcome, IEncounter } from "../types"
 import { getCombatApiEnv } from "./env"
-import { mapEncounter } from "../helpers/mapEncounter"
+import { mapEncounter, mapOutcome } from "../helpers/mapEncounter"
 
 interface IGetEncounterParams {
   signal?: AbortSignal
@@ -16,20 +12,6 @@ interface IGetEncounterResult {
   hasActiveEncounter: boolean
   encounter: IEncounter | null
   encounterResult: ICombatOutcome | null
-}
-
-const mapOutcome = (
-  data: ICombatOutcome | null | undefined,
-): ICombatOutcome | null => {
-  if (!data) return null
-  return {
-    victory: data.victory,
-    outcome: data.outcome,
-    defeated: data.defeated,
-    survivors: data.survivors,
-    defeatedMonsters: data.defeatedMonsters,
-    capturedBy: data.capturedBy,
-  }
 }
 
 export const getEncounter = async ({

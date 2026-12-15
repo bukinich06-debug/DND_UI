@@ -5,7 +5,7 @@ import type {
   ICombatOutcome,
 } from "../types"
 import { getCombatApiEnv } from "./env"
-import { mapEncounter } from "../helpers/mapEncounter"
+import { mapEncounter, mapOutcome } from "../helpers/mapEncounter"
 
 interface IAdvanceEncounterParams {
   signal?: AbortSignal
@@ -73,13 +73,13 @@ export const advanceEncounter = async ({
           })
         : null,
       encounterEnded: true,
-      encounterResult: data.encounterResult ?? null,
+      encounterResult: mapOutcome(data.encounterResult),
     }
   }
 
   return {
     encounter: mapEncounter(data.encounter, { logFallback: data.newLogEntries }),
     encounterEnded: false,
-    encounterResult: null,
+    encounterResult: mapOutcome(data.encounterResult),
   }
 }

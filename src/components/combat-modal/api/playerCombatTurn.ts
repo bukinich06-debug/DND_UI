@@ -5,7 +5,7 @@ import type {
   ICombatOutcome,
 } from "../types"
 import { getCombatApiEnv } from "./env"
-import { mapEncounter } from "../helpers/mapEncounter"
+import { mapEncounter, mapOutcome } from "../helpers/mapEncounter"
 
 interface IPlayerCombatTurnParams {
   encounterId: string
@@ -102,7 +102,7 @@ export const playerCombatTurn = async ({
             : null,
           say: data.say,
           encounterEnded: true,
-          encounterResult: data.encounterResult,
+          encounterResult: mapOutcome(data.encounterResult) ?? undefined,
         }
       }
       throw new Error("Не получен обновлённый бой в ответе.")
@@ -114,7 +114,7 @@ export const playerCombatTurn = async ({
       }),
       say: data.say,
       encounterEnded: data.encounterEnded,
-      encounterResult: data.encounterResult,
+      encounterResult: mapOutcome(data.encounterResult) ?? undefined,
     }
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err
