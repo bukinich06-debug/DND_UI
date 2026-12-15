@@ -115,7 +115,25 @@ export const advanceEncounter = async ({
     data.encounter.status === "ended"
   ) {
     return {
-      encounter: null,
+      encounter: data.encounter
+        ? {
+            id: data.encounter.encounterId,
+            active: false,
+            round: data.encounter.round,
+            isPlayerTurn: data.encounter.isPlayerTurn,
+            combatants: [...data.encounter.participants]
+              .sort(
+                (a, b) => (a.order ?? a.initiative) - (b.order ?? b.initiative),
+              )
+              .map((p) =>
+                mapParticipantToCombatant(
+                  p,
+                  data.encounter!.currentParticipantId,
+                ),
+              ),
+            log: data.encounter.log || [],
+          }
+        : null,
       encounterEnded: true,
       encounterResult: data.encounterResult
         ? {

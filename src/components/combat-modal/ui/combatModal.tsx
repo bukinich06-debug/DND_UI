@@ -6,6 +6,7 @@ import { useEncounter } from "../hooks/useEncounter"
 import { useAdvanceEncounter } from "../hooks/useAdvanceEncounter"
 import { usePlayerCombatTurn } from "../hooks/usePlayerCombatTurn"
 import { useEndPlayerTurn } from "../hooks/useEndPlayerTurn"
+import { useCombatOutcome } from "../hooks/useCombatOutcome"
 import { ParticipantList } from "../participant-list"
 import { CombatChat } from "../combat-chat"
 import { AbilitiesPanel } from "../abilities-panel"
@@ -14,7 +15,6 @@ import { ActionRejectionModal } from "../action-rejection-modal"
 import { getWeaponsFromInventory } from "../helpers/getWeaponsFromInventory"
 import type { IInventoryItem } from "@/components/shared/types"
 import type { IPlayer } from "@/components/character-panel/types"
-import type { ICombatOutcome } from "../types"
 
 interface ICombatModalProps {
   items: IInventoryItem[]
@@ -30,11 +30,17 @@ export const CombatModal = ({
   campaignId,
 }: ICombatModalProps) => {
   const t = useTranslations("combat")
-  const { encounter, loading, networkError, setEncounter, bumpVersion } =
-    useEncounter({
-      playerId,
-      campaignId,
-    })
+  const {
+    encounter,
+    loading,
+    networkError,
+    setEncounter,
+    bumpVersion,
+    pollOutcome,
+  } = useEncounter({
+    playerId,
+    campaignId,
+  })
   const {
     advance,
     loading: advanceLoading,
@@ -50,10 +56,15 @@ export const CombatModal = ({
   })
 
   const [message, setMessage] = useState("")
-  const [combatResult, setCombatResult] = useState<ICombatOutcome | null>(null)
   const [rejectionReason, setRejectionReason] = useState<string | null>(null)
 
   const versionRef = useRef(0)
+
+  const { outcome, applyOutcome, closeOutcome } = useCombatOutcome({
+    encounter,
+    pollOutcome,
+    setEncounter,
+  })
 
   const {
     executeTurn,
@@ -71,10 +82,14 @@ export const CombatModal = ({
     const result = await advance()
     if (currentVersion !== versionRef.current) return
     if (result) {
-      if (result.encounter) setEncounter(result.encounter)
       if (result.encounterEnded && result.encounterResult) {
-        setCombatResult(result.encounterResult)
+        applyOutcome(
+          result.encounter?.id || encounter?.id,
+          result.encounterResult,
+        )
+        return
       }
+      if (result.encounter?.active) setEncounter(result.encounter)
     }
   }
 
@@ -84,10 +99,14 @@ export const CombatModal = ({
     const result = await endTurn()
     if (currentVersion !== versionRef.current) return
     if (result) {
-      if (result.encounter) setEncounter(result.encounter)
       if (result.encounterEnded && result.encounterResult) {
-        setCombatResult(result.encounterResult)
+        applyOutcome(
+          result.encounter?.id || encounter?.id,
+          result.encounterResult,
+        )
+        return
       }
+      if (result.encounter?.active) setEncounter(result.encounter)
     }
   }
 
@@ -103,11 +122,16 @@ export const CombatModal = ({
         setRejectionReason(result.rejectionReason || t("rejection.title"))
         return
       }
-      if (result.encounter) setEncounter(result.encounter)
-      setMessage("")
       if (result.encounterEnded && result.encounterResult) {
-        setCombatResult(result.encounterResult)
+        applyOutcome(
+          result.encounter?.id || encounter?.id,
+          result.encounterResult,
+        )
+        setMessage("")
+        return
       }
+      if (result.encounter?.active) setEncounter(result.encounter)
+      setMessage("")
     }
   }
 
@@ -116,11 +140,6 @@ export const CombatModal = ({
     setMessage(attackMessage)
     handlePlayerTurn(attackMessage)
   }
-
-  const handleCloseOutcome = useCallback(() => {
-    setCombatResult(null)
-    setEncounter(null)
-  }, [setEncounter])
 
   const handleCloseRejection = useCallback(() => {
     setRejectionReason(null)
@@ -139,8 +158,8 @@ export const CombatModal = ({
     )
   }
 
-  if (combatResult) {
-    return <CombatOutcome outcome={combatResult} onClose={handleCloseOutcome} />
+  if (outcome) {
+    return <CombatOutcome outcome={outcome} onClose={closeOutcome} />
   }
 
   if (!encounter) {

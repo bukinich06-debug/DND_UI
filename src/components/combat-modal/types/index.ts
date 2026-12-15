@@ -54,7 +54,10 @@ export interface ICombatOutcome {
   outcome?: "victory" | "captured" | "defeat" | "fled"
   defeated: string[]
   survivors: string[]
-  defeatedMonsters: Array<{ name: string; catalogKey: string }>
+  defeatedMonsters: {
+    name: string
+    catalogKey: string
+  }[]
   capturedBy?: string[]
 }
 
@@ -108,7 +111,7 @@ export interface IApiEncounter {
   round: number
   currentTurnIndex: number
   status: string
-  currentParticipantId: string
+  currentParticipantId: string | null
   isPlayerTurn: boolean
   participants: IApiParticipant[]
   log?: ICombatLogEntry[]
@@ -117,4 +120,10 @@ export interface IApiEncounter {
 export interface IApiEncounterResponse {
   hasActiveEncounter: boolean
   encounter: IApiEncounter | null
+  encounterResult?: ICombatOutcome | null
+}
+
+export interface IEndedCombat {
+  encounterId: string
+  result: ICombatOutcome
 }

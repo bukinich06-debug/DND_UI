@@ -1,8 +1,10 @@
 import type {
   IEncounter,
+  IApiEncounter,
   IApiEncounterResponse,
   IApiParticipant,
   ICombatant,
+  ICombatOutcome,
 } from "../types"
 import { getCombatApiEnv } from "./env"
 
@@ -12,9 +14,15 @@ interface IGetEncounterParams {
   campaignId?: string
 }
 
+interface IGetEncounterResult {
+  hasActiveEncounter: boolean
+  encounter: IEncounter | null
+  encounterResult: ICombatOutcome | null
+}
+
 const mapParticipantToCombatant = (
   participant: IApiParticipant,
-  currentParticipantId: string,
+  currentParticipantId: string | null,
 ): ICombatant => ({
   id: participant.id,
   name: participant.displayName,
@@ -40,11 +48,42 @@ const mapParticipantToCombatant = (
   conditions: participant.conditions,
 })
 
+const mapEncounter = (apiEncounter: IApiEncounter): IEncounter => {
+  const sortedParticipants = [...apiEncounter.participants].sort(
+    (a, b) => (a.order ?? a.initiative) - (b.order ?? b.initiative),
+  )
+
+  return {
+    id: apiEncounter.encounterId,
+    active: apiEncounter.status === "active",
+    round: apiEncounter.round,
+    isPlayerTurn: apiEncounter.isPlayerTurn,
+    combatants: sortedParticipants.map((p) =>
+      mapParticipantToCombatant(p, apiEncounter.currentParticipantId),
+    ),
+    log: apiEncounter.log || [],
+  }
+}
+
+const mapOutcome = (
+  data: ICombatOutcome | null | undefined,
+): ICombatOutcome | null => {
+  if (!data) return null
+  return {
+    victory: data.victory,
+    outcome: data.outcome,
+    defeated: data.defeated,
+    survivors: data.survivors,
+    defeatedMonsters: data.defeatedMonsters,
+    capturedBy: data.capturedBy,
+  }
+}
+
 export const getEncounter = async ({
   signal,
   playerId: playerIdOverride,
   campaignId: campaignIdOverride,
-}: IGetEncounterParams = {}): Promise<IEncounter | null> => {
+}: IGetEncounterParams = {}): Promise<IGetEncounterResult> => {
   const { baseUrl, playerId, campaignId } = getCombatApiEnv({
     playerId: playerIdOverride,
     campaignId: campaignIdOverride,
@@ -58,21 +97,19 @@ export const getEncounter = async ({
   if (!res.ok) throw new Error("Не удалось получить данные боя.")
 
   const data = (await res.json()) as IApiEncounterResponse
+  const encounterResult = mapOutcome(data.encounterResult)
 
-  if (!data.hasActiveEncounter || !data.encounter) return null
-
-  const sortedParticipants = [...data.encounter.participants].sort(
-    (a, b) => (a.order ?? a.initiative) - (b.order ?? b.initiative),
-  )
+  if (!data.encounter) {
+    return {
+      hasActiveEncounter: false,
+      encounter: null,
+      encounterResult,
+    }
+  }
 
   return {
-    id: data.encounter.encounterId,
-    active: data.encounter.status === "active",
-    round: data.encounter.round,
-    isPlayerTurn: data.encounter.isPlayerTurn,
-    combatants: sortedParticipants.map((p) =>
-      mapParticipantToCombatant(p, data.encounter!.currentParticipantId),
-    ),
-    log: data.encounter.log || [],
+    hasActiveEncounter: Boolean(data.hasActiveEncounter),
+    encounter: mapEncounter(data.encounter),
+    encounterResult,
   }
 }

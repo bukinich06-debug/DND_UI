@@ -110,7 +110,10 @@ export const endPlayerTurn = async ({
     !data.encounter ||
     data.encounter.status === "ended"
   ) {
-    if (data.encounterEnded && data.encounterResult) {
+    if (
+      data.encounterResult &&
+      (data.encounterEnded || data.encounter?.status === "ended")
+    ) {
       return {
         encounter: data.encounter
           ? {
