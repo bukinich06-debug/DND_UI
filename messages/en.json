@@ -334,6 +334,42 @@
       "radiant": "radiant",
       "psychic": "psychic",
       "force": "force"
+    },
+    "log": {
+      "details": "Roll details",
+      "outcome": {
+        "hit": "hit",
+        "crit": "crit",
+        "autocrit": "crit",
+        "miss": "miss",
+        "nat1": "miss"
+      },
+      "nat20": "natural 20",
+      "nat1": "natural 1 — automatic miss",
+      "vsAc": "vs AC {ac}",
+      "hpChange": "HP {before}→{after}",
+      "damage": "damage",
+      "rollMode": {
+        "normal": "normal",
+        "advantage": "advantage",
+        "disadvantage": "disadvantage"
+      },
+      "modifier": {
+        "resistance": "resistance",
+        "vulnerability": "vulnerability",
+        "immunity": "immunity"
+      },
+      "deathSaveRoll": "roll {roll}",
+      "deathSaveSuccess": "successes {count}",
+      "deathSaveFail": "failures {count}",
+      "opportunityAttack": "opportunity attack",
+      "moveApproach": "approach, {feet} ft.",
+      "moveRetreat": "retreat, {feet} ft.",
+      "moveAway": "move away, {feet} ft.",
+      "fled": "fled combat",
+      "out": "is out",
+      "died": "dies",
+      "bonus": "bonus action"
     }
   },
   "dice": {

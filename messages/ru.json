@@ -334,6 +334,42 @@
       "radiant": "излучение",
       "psychic": "психический",
       "force": "силовой"
+    },
+    "log": {
+      "details": "Подробности броска",
+      "outcome": {
+        "hit": "попадание",
+        "crit": "крит",
+        "autocrit": "крит",
+        "miss": "промах",
+        "nat1": "промах"
+      },
+      "nat20": "естественная 20",
+      "nat1": "естественная 1 — автоматический промах",
+      "vsAc": "против КД {ac}",
+      "hpChange": "ОЗ {before}→{after}",
+      "damage": "урон",
+      "rollMode": {
+        "normal": "обычный",
+        "advantage": "преимущество",
+        "disadvantage": "помеха"
+      },
+      "modifier": {
+        "resistance": "сопротивление",
+        "vulnerability": "уязвимость",
+        "immunity": "иммунитет"
+      },
+      "deathSaveRoll": "бросок {roll}",
+      "deathSaveSuccess": "успехи {count}",
+      "deathSaveFail": "провалы {count}",
+      "opportunityAttack": "провокационная атака",
+      "moveApproach": "подход, {feet} фт.",
+      "moveRetreat": "отступление, {feet} фт.",
+      "moveAway": "отход, {feet} фт.",
+      "fled": "бегство из боя",
+      "out": "выбывает из боя",
+      "died": "погибает",
+      "bonus": "бонусное действие"
     }
   },
   "dice": {
