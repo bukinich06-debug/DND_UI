@@ -10,13 +10,21 @@ interface IAdvanceResult {
   encounterResult: ICombatOutcome | null
 }
 
+interface IUseAdvanceEncounterParams {
+  playerId?: string
+  campaignId?: string
+}
+
 interface IUseAdvanceEncounterResult {
   advance: () => Promise<IAdvanceResult | null>
   loading: boolean
   error: string | null
 }
 
-export const useAdvanceEncounter = (): IUseAdvanceEncounterResult => {
+export const useAdvanceEncounter = ({
+  playerId,
+  campaignId,
+}: IUseAdvanceEncounterParams = {}): IUseAdvanceEncounterResult => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -25,19 +33,17 @@ export const useAdvanceEncounter = (): IUseAdvanceEncounterResult => {
     setError(null)
 
     try {
-      const result = await advanceEncounter()
+      const result = await advanceEncounter({ playerId, campaignId })
       return result
     } catch (err: unknown) {
       const errorMessage =
-        err instanceof Error
-          ? err.message
-          : "Не удалось продвинуть ход."
+        err instanceof Error ? err.message : "Не удалось продвинуть ход."
       setError(errorMessage)
       return null
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [playerId, campaignId])
 
   return { advance, loading, error }
 }

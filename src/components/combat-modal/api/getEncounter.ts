@@ -8,6 +8,8 @@ import { getCombatApiEnv } from "./env"
 
 interface IGetEncounterParams {
   signal?: AbortSignal
+  playerId?: string
+  campaignId?: string
 }
 
 const mapParticipantToCombatant = (
@@ -40,8 +42,13 @@ const mapParticipantToCombatant = (
 
 export const getEncounter = async ({
   signal,
+  playerId: playerIdOverride,
+  campaignId: campaignIdOverride,
 }: IGetEncounterParams = {}): Promise<IEncounter | null> => {
-  const { baseUrl, playerId, campaignId } = getCombatApiEnv()
+  const { baseUrl, playerId, campaignId } = getCombatApiEnv({
+    playerId: playerIdOverride,
+    campaignId: campaignIdOverride,
+  })
 
   const url = new URL("/api/encounter/active", baseUrl)
   url.searchParams.set("campaignId", campaignId)
@@ -58,14 +65,14 @@ export const getEncounter = async ({
     (a, b) => (a.order ?? a.initiative) - (b.order ?? b.initiative),
   )
 
-    return {
-      id: data.encounter.encounterId,
-      active: data.encounter.status === "active",
-      round: data.encounter.round,
-      isPlayerTurn: data.encounter.isPlayerTurn,
-      combatants: sortedParticipants.map((p) =>
-        mapParticipantToCombatant(p, data.encounter!.currentParticipantId),
-      ),
-      log: data.encounter.log || [],
-    }
+  return {
+    id: data.encounter.encounterId,
+    active: data.encounter.status === "active",
+    round: data.encounter.round,
+    isPlayerTurn: data.encounter.isPlayerTurn,
+    combatants: sortedParticipants.map((p) =>
+      mapParticipantToCombatant(p, data.encounter!.currentParticipantId),
+    ),
+    log: data.encounter.log || [],
+  }
 }

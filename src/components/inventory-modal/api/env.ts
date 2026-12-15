@@ -1,9 +1,9 @@
-export const getItemsApiEnv = () => {
+export const getItemsApiEnv = (playerId?: string) => {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL
-  const playerId = process.env.NEXT_PUBLIC_PLAYER_ID
-  if (!baseUrl || !playerId)
+  const id = playerId || process.env.NEXT_PUBLIC_PLAYER_ID
+  if (!baseUrl || !id)
     throw new Error("Не заданы переменные окружения для запроса предметов.")
-  return { baseUrl, playerId }
+  return { baseUrl, playerId: id }
 }
 
 export const readApiError = async (res: Response, fallback: string) => {

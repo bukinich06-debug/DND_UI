@@ -6,6 +6,11 @@ import { getEncounter } from "../api/getEncounter"
 
 const POLL_INTERVAL_MS = 3000
 
+interface IUseEncounterParams {
+  playerId?: string
+  campaignId?: string
+}
+
 interface IUseEncounterResult {
   encounter: IEncounter | null
   loading: boolean
@@ -15,7 +20,10 @@ interface IUseEncounterResult {
   bumpVersion: () => void
 }
 
-export const useEncounter = (): IUseEncounterResult => {
+export const useEncounter = ({
+  playerId,
+  campaignId,
+}: IUseEncounterParams = {}): IUseEncounterResult => {
   const [encounter, setEncounterState] = useState<IEncounter | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -39,18 +47,22 @@ export const useEncounter = (): IUseEncounterResult => {
       const currentVersion = ++versionRef.current
 
       try {
-        const data = await getEncounter({ signal: controller.signal })
-        
+        const data = await getEncounter({
+          signal: controller.signal,
+          playerId,
+          campaignId,
+        })
+
         if (currentVersion !== versionRef.current) return
-        
+
         setEncounterState(data)
         setError(null)
         setNetworkError(false)
       } catch (err: unknown) {
         if (err instanceof DOMException && err.name === "AbortError") return
-        
+
         if (currentVersion !== versionRef.current) return
-        
+
         setNetworkError(true)
         setError(
           err instanceof Error
@@ -73,7 +85,7 @@ export const useEncounter = (): IUseEncounterResult => {
       controller.abort()
       if (timeoutId) clearTimeout(timeoutId)
     }
-  }, [])
+  }, [playerId, campaignId])
 
   return { encounter, loading, error, networkError, setEncounter, bumpVersion }
 }

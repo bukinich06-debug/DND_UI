@@ -2,10 +2,15 @@
 
 import { useState, useCallback } from "react"
 import type { IEncounter } from "../types"
-import { playerCombatTurn, type IPlayerCombatTurnResult } from "../api/playerCombatTurn"
+import {
+  playerCombatTurn,
+  type IPlayerCombatTurnResult,
+} from "../api/playerCombatTurn"
 
 interface IUsePlayerCombatTurnParams {
   encounterId: string
+  playerId?: string
+  campaignId?: string
 }
 
 interface IUsePlayerCombatTurnResult {
@@ -16,6 +21,8 @@ interface IUsePlayerCombatTurnResult {
 
 export const usePlayerCombatTurn = ({
   encounterId,
+  playerId,
+  campaignId,
 }: IUsePlayerCombatTurnParams): IUsePlayerCombatTurnResult => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -29,18 +36,22 @@ export const usePlayerCombatTurn = ({
         const result = await playerCombatTurn({
           encounterId,
           playerAction,
+          playerId,
+          campaignId,
         })
         return result
       } catch (err: unknown) {
         const errorMessage =
-          err instanceof Error ? err.message : "Не удалось выполнить ход игрока."
+          err instanceof Error
+            ? err.message
+            : "Не удалось выполнить ход игрока."
         setError(errorMessage)
         return null
       } finally {
         setLoading(false)
       }
     },
-    [encounterId],
+    [encounterId, playerId, campaignId],
   )
 
   return { executeTurn, loading, error }
