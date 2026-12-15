@@ -9,7 +9,7 @@ export interface ICombatant {
   feetFromPlayer: number
   positionFeet: number
   initiative: number
-  order: number
+  order?: number
   isOut: boolean
   isPlayerTurn?: boolean
   actionUsed: boolean
@@ -61,23 +61,138 @@ export interface ICombatOutcome {
   capturedBy?: string[]
 }
 
-export interface ICombatLogEntryMeta {
-  attackRoll?: number
-  attackBonus?: number
-  attackTotal?: number
-  targetAc?: number
-  damageTotal?: number
+export type TRollMode = "normal" | "advantage" | "disadvantage"
+export type TDamageModifierKind = "resistance" | "vulnerability" | "immunity"
+export type TAttackOutcome = "hit" | "miss" | "crit" | "autocrit" | "nat1"
+
+export interface IAttackRollMeta {
+  natural: number
+  modifier: number
+  total: number
+  rolls?: number[]
+  rollMode?: TRollMode
+}
+
+export interface IDamageBreakdown {
+  rolls: number[]
+  bonus: number
+}
+
+export interface IAttackDamageMeta {
+  total: number
+  raw: number
+  damageType: string
+  breakdown: IDamageBreakdown
+  modifiers?: TDamageModifierKind[]
+}
+
+export interface IAttackLogMeta {
+  kind: "attack"
+  attacker: string
+  target: string
+  weapon?: string
+  attackName?: string
+  outcome: TAttackOutcome
+  d20: IAttackRollMeta
+  targetAc: number
+  damage?: IAttackDamageMeta
   hpBefore?: number
   hpAfter?: number
-  kind?: string
+  effects?: string[]
+  isOpportunityAttack?: boolean
+  targetIsOut?: boolean
 }
+
+export interface IMoveLogMeta {
+  kind: "move"
+  actor: string
+  target?: string
+  action: "approach" | "retreat" | "move_away"
+  movedFeet: number
+  positionBefore: number
+  positionAfter: number
+  fled?: boolean
+  interruptedByOpportunity?: boolean
+  opportunityAttacks?: IAttackLogMeta[]
+}
+
+export interface IDeathSaveLogMeta {
+  kind: "death_save"
+  actor: string
+  roll: number
+  success: boolean
+  isNat1: boolean
+  isNat20: boolean
+  deathSaveSuccess: number
+  deathSaveFail: number
+  isDead: boolean
+  isStable: boolean
+  isRevived: boolean
+}
+
+export interface IOutLogMeta {
+  kind: "out"
+  name: string
+  reason?: "hp" | "death" | "fled"
+}
+
+export interface IBonusLogMeta {
+  kind: "bonus"
+  actor: string
+  bonusKind: string
+  trait?: string
+  target?: string
+  movedFeet?: number
+  hidden?: boolean
+}
+
+export interface IStableLogMeta {
+  kind: "stable"
+  actor: string
+}
+
+export interface IMasterSayLogMeta {
+  kind: "master_say"
+}
+
+export interface IPlayerInputLogMeta {
+  kind: "player_input"
+}
+
+export type TMonsterTurnEvent = IAttackLogMeta | IMoveLogMeta | IOutLogMeta | IBonusLogMeta
+
+export interface IMonsterTurnLogMeta {
+  kind: "monster_turn"
+  say?: string
+  events: TMonsterTurnEvent[]
+}
+
+export type TCombatLogMeta =
+  | IAttackLogMeta
+  | IMoveLogMeta
+  | IDeathSaveLogMeta
+  | IOutLogMeta
+  | IBonusLogMeta
+  | IStableLogMeta
+  | IMasterSayLogMeta
+  | IPlayerInputLogMeta
+  | IMonsterTurnLogMeta
 
 export interface ICombatLogEntry {
   id: string
   timestamp: number
   message: string
   actorName?: string
-  meta?: ICombatLogEntryMeta
+  meta?: TCombatLogMeta
+}
+
+export interface IApiLogEntry {
+  id?: string
+  actorName?: string | null
+  message: string
+  meta?: unknown
+  createdAt?: string | Date
+  timestamp?: number
 }
 
 export interface IApiParticipant {
@@ -87,7 +202,7 @@ export interface IApiParticipant {
   hpCurrent: number
   hpMax: number
   initiative: number
-  order: number
+  order?: number
   feetFromPlayer: number
   positionFeet: number
   isOut: boolean
@@ -114,7 +229,7 @@ export interface IApiEncounter {
   currentParticipantId: string | null
   isPlayerTurn: boolean
   participants: IApiParticipant[]
-  log?: ICombatLogEntry[]
+  log?: IApiLogEntry[]
 }
 
 export interface IApiEncounterResponse {

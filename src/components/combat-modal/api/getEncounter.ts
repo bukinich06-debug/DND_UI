@@ -1,12 +1,10 @@
 import type {
-  IEncounter,
-  IApiEncounter,
   IApiEncounterResponse,
-  IApiParticipant,
-  ICombatant,
   ICombatOutcome,
+  IEncounter,
 } from "../types"
 import { getCombatApiEnv } from "./env"
+import { mapEncounter } from "../helpers/mapEncounter"
 
 interface IGetEncounterParams {
   signal?: AbortSignal
@@ -18,51 +16,6 @@ interface IGetEncounterResult {
   hasActiveEncounter: boolean
   encounter: IEncounter | null
   encounterResult: ICombatOutcome | null
-}
-
-const mapParticipantToCombatant = (
-  participant: IApiParticipant,
-  currentParticipantId: string | null,
-): ICombatant => ({
-  id: participant.id,
-  name: participant.displayName,
-  type: participant.kind,
-  hp: participant.hpCurrent,
-  maxHp: participant.hpMax,
-  feetFromPlayer: participant.feetFromPlayer,
-  positionFeet: participant.positionFeet,
-  initiative: participant.initiative,
-  order: participant.order ?? participant.initiative,
-  isOut: participant.isOut,
-  isPlayerTurn: participant.id === currentParticipantId,
-  actionUsed: participant.actionUsed ?? false,
-  bonusActionUsed: participant.bonusActionUsed ?? false,
-  reactionUsed: participant.reactionUsed ?? false,
-  movementUsedFeet: participant.movementUsedFeet ?? 0,
-  speed: participant.speed ?? 30,
-  playerId: participant.playerId,
-  deathSaveSuccess: participant.deathSaveSuccess,
-  deathSaveFail: participant.deathSaveFail,
-  isStable: participant.isStable,
-  dead: participant.dead,
-  conditions: participant.conditions,
-})
-
-const mapEncounter = (apiEncounter: IApiEncounter): IEncounter => {
-  const sortedParticipants = [...apiEncounter.participants].sort(
-    (a, b) => (a.order ?? a.initiative) - (b.order ?? b.initiative),
-  )
-
-  return {
-    id: apiEncounter.encounterId,
-    active: apiEncounter.status === "active",
-    round: apiEncounter.round,
-    isPlayerTurn: apiEncounter.isPlayerTurn,
-    combatants: sortedParticipants.map((p) =>
-      mapParticipantToCombatant(p, apiEncounter.currentParticipantId),
-    ),
-    log: apiEncounter.log || [],
-  }
 }
 
 const mapOutcome = (

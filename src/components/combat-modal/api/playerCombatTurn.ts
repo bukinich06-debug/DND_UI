@@ -1,11 +1,11 @@
 import type {
   IEncounter,
-  IApiParticipant,
-  ICombatant,
-  ICombatLogEntry,
+  IApiEncounter,
+  IApiLogEntry,
   ICombatOutcome,
 } from "../types"
 import { getCombatApiEnv } from "./env"
+import { mapEncounter } from "../helpers/mapEncounter"
 
 interface IPlayerCombatTurnParams {
   encounterId: string
@@ -33,47 +33,11 @@ interface IApiPlayerTurnResponse {
   rejectionReason?: string | null
   do?: string
   toolCalls?: unknown[]
-  encounter?: {
-    encounterId: string
-    round: number
-    currentTurnIndex: number
-    status: string
-    currentParticipantId: string
-    isPlayerTurn: boolean
-    participants: IApiParticipant[]
-    log?: ICombatLogEntry[]
-  }
+  encounter?: IApiEncounter
+  newLogEntries?: IApiLogEntry[]
   encounterEnded?: boolean
   encounterResult?: ICombatOutcome
 }
-
-const mapParticipantToCombatant = (
-  participant: IApiParticipant,
-  currentParticipantId: string,
-): ICombatant => ({
-  id: participant.id,
-  name: participant.displayName,
-  type: participant.kind,
-  hp: participant.hpCurrent,
-  maxHp: participant.hpMax,
-  feetFromPlayer: participant.feetFromPlayer,
-  positionFeet: participant.positionFeet,
-  initiative: participant.initiative,
-  order: participant.order ?? participant.initiative,
-  isOut: participant.isOut,
-  isPlayerTurn: participant.id === currentParticipantId,
-  actionUsed: participant.actionUsed ?? false,
-  bonusActionUsed: participant.bonusActionUsed ?? false,
-  reactionUsed: participant.reactionUsed ?? false,
-  movementUsedFeet: participant.movementUsedFeet ?? 0,
-  speed: participant.speed ?? 30,
-  playerId: participant.playerId,
-  deathSaveSuccess: participant.deathSaveSuccess,
-  deathSaveFail: participant.deathSaveFail,
-  isStable: participant.isStable,
-  dead: participant.dead,
-  conditions: participant.conditions,
-})
 
 export const playerCombatTurn = async ({
   encounterId,
@@ -131,24 +95,10 @@ export const playerCombatTurn = async ({
       ) {
         return {
           encounter: data.encounter
-            ? {
-                id: data.encounter.encounterId,
+            ? mapEncounter(data.encounter, {
                 active: false,
-                round: data.encounter.round,
-                isPlayerTurn: data.encounter.isPlayerTurn,
-                combatants: [...data.encounter.participants]
-                  .sort(
-                    (a, b) =>
-                      (a.order ?? a.initiative) - (b.order ?? b.initiative),
-                  )
-                  .map((p) =>
-                    mapParticipantToCombatant(
-                      p,
-                      data.encounter!.currentParticipantId,
-                    ),
-                  ),
-                log: data.encounter.log || [],
-              }
+                logFallback: data.newLogEntries,
+              })
             : null,
           say: data.say,
           encounterEnded: true,
@@ -158,21 +108,10 @@ export const playerCombatTurn = async ({
       throw new Error("Не получен обновлённый бой в ответе.")
     }
 
-    const sortedParticipants = [...data.encounter.participants].sort(
-      (a, b) => (a.order ?? a.initiative) - (b.order ?? b.initiative),
-    )
-
     return {
-      encounter: {
-        id: data.encounter.encounterId,
-        active: data.encounter.status === "active",
-        round: data.encounter.round,
-        isPlayerTurn: data.encounter.isPlayerTurn,
-        combatants: sortedParticipants.map((p) =>
-          mapParticipantToCombatant(p, data.encounter!.currentParticipantId),
-        ),
-        log: data.encounter.log || [],
-      },
+      encounter: mapEncounter(data.encounter, {
+        logFallback: data.newLogEntries,
+      }),
       say: data.say,
       encounterEnded: data.encounterEnded,
       encounterResult: data.encounterResult,
