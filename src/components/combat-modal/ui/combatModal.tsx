@@ -50,7 +50,6 @@ export const CombatModal = ({
   })
 
   const [message, setMessage] = useState("")
-  const [agentMessage, setAgentMessage] = useState<string | null>(null)
   const [combatResult, setCombatResult] = useState<ICombatOutcome | null>(null)
   const [rejectionReason, setRejectionReason] = useState<string | null>(null)
 
@@ -89,7 +88,6 @@ export const CombatModal = ({
       if (result.encounterEnded && result.encounterResult) {
         setCombatResult(result.encounterResult)
       }
-      setAgentMessage(null)
     }
   }
 
@@ -107,7 +105,6 @@ export const CombatModal = ({
       }
       if (result.encounter) setEncounter(result.encounter)
       setMessage("")
-      if (result.say) setAgentMessage(result.say)
       if (result.encounterEnded && result.encounterResult) {
         setCombatResult(result.encounterResult)
       }
@@ -280,8 +277,6 @@ export const CombatModal = ({
               onMessageChange={setMessage}
               onSubmit={handlePlayerTurn}
               loading={playerTurnLoading}
-              agentMessage={agentMessage}
-              onAgentMessageShown={() => setAgentMessage(null)}
             />
             <AbilitiesPanel
               weapons={weapons}
