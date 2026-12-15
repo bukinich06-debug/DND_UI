@@ -243,6 +243,8 @@
     "networkError": "Network error. Retrying...",
     "round": "Round {number}",
     "yourTurn": "Your turn",
+    "currentTurn": "Turn",
+    "initiative": "Initiative",
     "enemyTurn": "Enemy turn",
     "nextTurn": "Next Turn",
     "advancing": "Advancing turn…",

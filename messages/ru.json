@@ -243,6 +243,8 @@
     "networkError": "Ошибка сети. Повтор...",
     "round": "Раунд {number}",
     "yourTurn": "Ваш ход",
+    "currentTurn": "Ход",
+    "initiative": "Инициатива",
     "enemyTurn": "Ход врага",
     "nextTurn": "Следующий ход",
     "advancing": "Продвигаем ход…",

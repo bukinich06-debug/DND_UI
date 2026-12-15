@@ -217,7 +217,7 @@ export const CombatModal = ({
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-[4px]">
-        <div className="flex h-[680px] w-full max-w-[1200px] flex-col overflow-hidden border border-border-light bg-panel shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
+        <div className="flex h-[min(680px,calc(100dvh-3rem))] w-full max-w-[1200px] flex-col overflow-hidden border border-border-light bg-panel shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
           <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
             <div>
               <h2 className="m-0 font-sans text-[22px] font-bold uppercase text-foreground">
@@ -287,26 +287,28 @@ export const CombatModal = ({
             </div>
           )}
 
-          <div className="flex flex-1 overflow-hidden">
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
             <ParticipantList combatants={encounter.combatants} />
-            <CombatChat
-              log={encounter.log}
-              isPlayerTurn={canPlayerAct}
-              message={message}
-              onMessageChange={setMessage}
-              onSubmit={handlePlayerTurn}
-              loading={playerTurnLoading}
-            />
-            <AbilitiesPanel
-              weapons={weapons}
-              combatants={encounter.combatants}
-              playerId={playerId}
-              potionCount={potionCount}
-              player={player}
-              onAttack={handleAttack}
-              isPlayerTurn={canPlayerAct}
-              isAnyActionInProgress={isAnyActionInProgress}
-            />
+            <div className="flex min-h-0 flex-1 overflow-hidden">
+              <CombatChat
+                log={encounter.log}
+                isPlayerTurn={canPlayerAct}
+                message={message}
+                onMessageChange={setMessage}
+                onSubmit={handlePlayerTurn}
+                loading={playerTurnLoading}
+              />
+              <AbilitiesPanel
+                weapons={weapons}
+                combatants={encounter.combatants}
+                playerId={playerId}
+                potionCount={potionCount}
+                player={player}
+                onAttack={handleAttack}
+                isPlayerTurn={canPlayerAct}
+                isAnyActionInProgress={isAnyActionInProgress}
+              />
+            </div>
           </div>
         </div>
       </div>

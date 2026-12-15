@@ -2,6 +2,7 @@
 
 import type { ICombatant } from "../../../types"
 import { useTranslations } from "next-intl"
+import { IconDice } from "@/components/shared/icon"
 
 interface IParticipantCardProps {
   combatant: ICombatant
@@ -18,18 +19,16 @@ export const ParticipantCard = ({ combatant, playerPositionFeet }: IParticipantC
 
   const typeLabel = t(`type.${combatant.type}`)
   const isPlayer = combatant.type === "player"
+  const isCurrentTurn = Boolean(combatant.isPlayerTurn)
+  const isOut = combatant.isOut || (combatant.type === "monster" && combatant.hp <= 0)
 
   let distanceLabel = ""
   if (!isPlayer) {
     const positionDiff = combatant.positionFeet - playerPositionFeet
     const distance = Math.abs(positionDiff)
-    if (positionDiff > 0) {
-      distanceLabel = t("positionAhead", { feet: distance })
-    } else if (positionDiff < 0) {
-      distanceLabel = t("positionBehind", { feet: distance })
-    } else {
-      distanceLabel = t("positionNearby")
-    }
+    if (positionDiff > 0) distanceLabel = t("positionAhead", { feet: distance })
+    else if (positionDiff < 0) distanceLabel = t("positionBehind", { feet: distance })
+    else distanceLabel = t("positionNearby")
   }
 
   const isUnconscious = isPlayer && combatant.hp === 0 && !combatant.isStable && !combatant.dead
@@ -50,22 +49,38 @@ export const ParticipantCard = ({ combatant, playerPositionFeet }: IParticipantC
     statusColor = "text-orange-500"
   }
 
+  const turnLabel = isPlayer ? t("yourTurn") : t("currentTurn")
+
+  let cardClass =
+    "w-[200px] shrink-0 border bg-panel-alt p-3 md:w-auto md:min-w-0"
+  if (isCurrentTurn) cardClass += " border-accent bg-accent/15 shadow-[0_0_0_1px_var(--color-accent)]"
+  else cardClass += " border-border"
+  if (isOut) cardClass += " opacity-40"
+
   return (
-    <div
-      className={`border border-border bg-panel-alt p-3 ${
-        combatant.isPlayerTurn ? "border-accent" : ""
-      }`}
-    >
+    <div className={cardClass} aria-current={isCurrentTurn ? "true" : undefined}>
       <div className="mb-2 flex items-start justify-between">
         <div className="flex-1">
           <div className="font-sans text-sm font-semibold text-foreground">
             {combatant.name}
           </div>
-          <div className="mt-0.5 font-sans text-xs text-muted">{typeLabel}</div>
+          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className="font-sans text-xs text-muted">{typeLabel}</span>
+            <span
+              className="inline-flex items-center gap-1 font-mono text-xs text-muted"
+              title={t("initiative")}
+            >
+              <span className="text-accent" aria-hidden>
+                <IconDice />
+              </span>
+              <span>{t("initiative")}</span>
+              <span className="text-foreground">{combatant.initiative}</span>
+            </span>
+          </div>
         </div>
-        {combatant.isPlayerTurn && combatant.type === "player" && (
+        {isCurrentTurn && (
           <div className="ml-2 font-sans text-xs font-bold uppercase text-accent">
-            {t("yourTurn")}
+            {turnLabel}
           </div>
         )}
       </div>
