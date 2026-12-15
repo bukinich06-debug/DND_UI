@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState, useRef, useCallback } from "react"
-import type { IEncounter } from "../types"
+import type { IEncounter, IEndedCombat } from "../types"
 import { getEncounter } from "../api/getEncounter"
 
 const POLL_INTERVAL_MS = 3000
@@ -18,6 +18,7 @@ interface IUseEncounterResult {
   networkError: boolean
   setEncounter: (encounter: IEncounter | null) => void
   bumpVersion: () => void
+  pollOutcome: IEndedCombat | null
 }
 
 export const useEncounter = ({
@@ -25,6 +26,7 @@ export const useEncounter = ({
   campaignId,
 }: IUseEncounterParams = {}): IUseEncounterResult => {
   const [encounter, setEncounterState] = useState<IEncounter | null>(null)
+  const [pollOutcome, setPollOutcome] = useState<IEndedCombat | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [networkError, setNetworkError] = useState(false)
@@ -55,7 +57,23 @@ export const useEncounter = ({
 
         if (currentVersion !== versionRef.current) return
 
-        setEncounterState(data)
+        const isActive =
+          data.hasActiveEncounter && Boolean(data.encounter?.active)
+
+        if (isActive && data.encounter) {
+          setEncounterState(data.encounter)
+          setPollOutcome(null)
+        } else {
+          setEncounterState(null)
+          const ended =
+            data.encounter && !data.encounter.active && data.encounterResult
+              ? {
+                  encounterId: data.encounter.id,
+                  result: data.encounterResult,
+                }
+              : null
+          setPollOutcome(ended)
+        }
         setError(null)
         setNetworkError(false)
       } catch (err: unknown) {
@@ -87,5 +105,13 @@ export const useEncounter = ({
     }
   }, [playerId, campaignId])
 
-  return { encounter, loading, error, networkError, setEncounter, bumpVersion }
+  return {
+    encounter,
+    loading,
+    error,
+    networkError,
+    setEncounter,
+    bumpVersion,
+    pollOutcome,
+  }
 }
