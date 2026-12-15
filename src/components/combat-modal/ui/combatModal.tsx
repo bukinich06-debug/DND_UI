@@ -20,17 +20,34 @@ interface ICombatModalProps {
   items: IInventoryItem[]
   playerId: string
   player: IPlayer | null
+  campaignId?: string
 }
 
-export const CombatModal = ({ items, playerId, player }: ICombatModalProps) => {
+export const CombatModal = ({
+  items,
+  playerId,
+  player,
+  campaignId,
+}: ICombatModalProps) => {
   const t = useTranslations("combat")
-  const { encounter, loading, networkError, setEncounter, bumpVersion } = useEncounter()
+  const { encounter, loading, networkError, setEncounter, bumpVersion } =
+    useEncounter({
+      playerId,
+      campaignId,
+    })
   const {
     advance,
     loading: advanceLoading,
     error: advanceError,
-  } = useAdvanceEncounter()
-  const { endTurn, loading: endTurnLoading, error: endTurnError } = useEndPlayerTurn()
+  } = useAdvanceEncounter({ playerId, campaignId })
+  const {
+    endTurn,
+    loading: endTurnLoading,
+    error: endTurnError,
+  } = useEndPlayerTurn({
+    playerId,
+    campaignId,
+  })
 
   const [message, setMessage] = useState("")
   const [agentMessage, setAgentMessage] = useState<string | null>(null)
@@ -45,6 +62,8 @@ export const CombatModal = ({ items, playerId, player }: ICombatModalProps) => {
     error: playerTurnError,
   } = usePlayerCombatTurn({
     encounterId: encounter?.id || "",
+    playerId,
+    campaignId,
   })
 
   const handleAdvanceTurn = async () => {
@@ -110,7 +129,8 @@ export const CombatModal = ({ items, playerId, player }: ICombatModalProps) => {
     setRejectionReason(null)
   }, [])
 
-  const isAnyActionInProgress = playerTurnLoading || endTurnLoading || advanceLoading
+  const isAnyActionInProgress =
+    playerTurnLoading || endTurnLoading || advanceLoading
 
   if (loading) {
     return (
@@ -131,7 +151,9 @@ export const CombatModal = ({ items, playerId, player }: ICombatModalProps) => {
       return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-[4px]">
           <div className="flex h-[680px] w-full max-w-[1200px] items-center justify-center border border-border-light bg-panel shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
-            <p className="m-0 font-sans text-sm text-red-400">{t("networkError")}</p>
+            <p className="m-0 font-sans text-sm text-red-400">
+              {t("networkError")}
+            </p>
           </div>
         </div>
       )
@@ -145,16 +167,25 @@ export const CombatModal = ({ items, playerId, player }: ICombatModalProps) => {
 
   const potions = items.filter(
     (item) =>
-      item.kind === "consumable" &&
-      item.name.toLowerCase().includes("heal"),
+      item.kind === "consumable" && item.name.toLowerCase().includes("heal"),
   )
   const potionCount = potions.reduce((sum, p) => sum + p.qty, 0)
 
-  const playerCombatant = encounter.combatants.find((c) => c.playerId === playerId) || null
-  const isPlayerUnconscious = playerCombatant && playerCombatant.hp === 0 && !playerCombatant.isStable && !playerCombatant.dead
+  const playerCombatant =
+    encounter.combatants.find((c) => c.playerId === playerId) || null
+  const isPlayerUnconscious =
+    playerCombatant &&
+    playerCombatant.hp === 0 &&
+    !playerCombatant.isStable &&
+    !playerCombatant.dead
   const isPlayerStable = playerCombatant && playerCombatant.isStable
   const isPlayerDead = playerCombatant && playerCombatant.dead
-  const canPlayerAct = encounter.isPlayerTurn && !isPlayerUnconscious && !isPlayerStable && !isPlayerDead && !isAnyActionInProgress
+  const canPlayerAct =
+    encounter.isPlayerTurn &&
+    !isPlayerUnconscious &&
+    !isPlayerStable &&
+    !isPlayerDead &&
+    !isAnyActionInProgress
 
   let disabledReason = null
   if (encounter.isPlayerTurn) {
@@ -204,7 +235,9 @@ export const CombatModal = ({ items, playerId, player }: ICombatModalProps) => {
                 ) : (
                   <button
                     onClick={handleEndTurn}
-                    disabled={endTurnLoading || !canPlayerAct || isAnyActionInProgress}
+                    disabled={
+                      endTurnLoading || !canPlayerAct || isAnyActionInProgress
+                    }
                     className="cursor-pointer border border-accent bg-accent px-4 py-2 font-sans text-sm font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {endTurnLoading ? t("endingTurn") : t("endTurn")}

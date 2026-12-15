@@ -355,5 +355,16 @@
     "random": "Random",
     "crit": "Critical hit!",
     "fumble": "Critical fail"
+  },
+  "devCombat": {
+    "title": "Combat test",
+    "scenario": "Scenario",
+    "pickScenario": "Choose a scenario",
+    "enemies": "Enemies",
+    "enemy": "{monster} ×{count} · {distance} ft.",
+    "start": "Start combat",
+    "starting": "Starting combat…",
+    "loading": "Loading scenarios…",
+    "empty": "No scenarios available."
   }
 }

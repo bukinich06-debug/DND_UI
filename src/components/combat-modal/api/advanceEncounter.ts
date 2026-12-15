@@ -9,6 +9,8 @@ import { getCombatApiEnv } from "./env"
 
 interface IAdvanceEncounterParams {
   signal?: AbortSignal
+  playerId?: string
+  campaignId?: string
 }
 
 interface IApiAdvanceResponse {
@@ -32,7 +34,10 @@ interface IApiAdvanceResponse {
     outcome?: "victory" | "captured" | "defeat" | "fled"
     defeated: string[]
     survivors: string[]
-    defeatedMonsters: Array<{ name: string; catalogKey: string }>
+    defeatedMonsters: Array<{
+      name: string
+      catalogKey: string
+    }>
     capturedBy?: string[]
   }
 }
@@ -73,8 +78,13 @@ const mapParticipantToCombatant = (
 
 export const advanceEncounter = async ({
   signal,
+  playerId: playerIdOverride,
+  campaignId: campaignIdOverride,
 }: IAdvanceEncounterParams = {}): Promise<IAdvanceEncounterResult> => {
-  const { baseUrl, playerId, campaignId } = getCombatApiEnv()
+  const { baseUrl, playerId, campaignId } = getCombatApiEnv({
+    playerId: playerIdOverride,
+    campaignId: campaignIdOverride,
+  })
 
   const url = new URL("/api/encounter/advance", baseUrl)
 
@@ -99,7 +109,11 @@ export const advanceEncounter = async ({
     throw new Error(data.error || "Не удалось продвинуть ход.")
   }
 
-  if (data.encounterEnded || !data.encounter || data.encounter.status === "ended") {
+  if (
+    data.encounterEnded ||
+    !data.encounter ||
+    data.encounter.status === "ended"
+  ) {
     return {
       encounter: null,
       encounterEnded: true,

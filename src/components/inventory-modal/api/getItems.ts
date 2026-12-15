@@ -5,12 +5,14 @@ import { getItemsApiEnv } from "./env"
 
 interface IGetItemsParams {
   signal?: AbortSignal
+  playerId?: string
 }
 
 export const getItems = async ({
   signal,
+  playerId: playerIdOverride,
 }: IGetItemsParams = {}): Promise<IInventoryItem[]> => {
-  const { baseUrl, playerId } = getItemsApiEnv()
+  const { baseUrl, playerId } = getItemsApiEnv(playerIdOverride)
 
   const url = new URL("/api/items", baseUrl)
   url.searchParams.set("playerId", playerId)

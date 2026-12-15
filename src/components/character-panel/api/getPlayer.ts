@@ -2,13 +2,15 @@ import type { IPlayer } from "../types"
 
 interface IGetPlayerParams {
   signal?: AbortSignal
+  playerId?: string
 }
 
 export const getPlayer = async ({
   signal,
+  playerId: playerIdOverride,
 }: IGetPlayerParams = {}): Promise<IPlayer> => {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL
-  const playerId = process.env.NEXT_PUBLIC_PLAYER_ID
+  const playerId = playerIdOverride || process.env.NEXT_PUBLIC_PLAYER_ID
 
   if (!baseUrl || !playerId)
     throw new Error("Не заданы переменные окружения для запроса игрока.")

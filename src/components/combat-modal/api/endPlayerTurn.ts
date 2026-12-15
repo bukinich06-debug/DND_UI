@@ -9,6 +9,8 @@ import { getCombatApiEnv } from "./env"
 
 interface IEndPlayerTurnParams {
   signal?: AbortSignal
+  playerId?: string
+  campaignId?: string
 }
 
 interface IApiEndTurnResponse {
@@ -31,7 +33,10 @@ interface IApiEndTurnResponse {
     outcome?: "victory" | "captured" | "defeat" | "fled"
     defeated: string[]
     survivors: string[]
-    defeatedMonsters: Array<{ name: string; catalogKey: string }>
+    defeatedMonsters: Array<{
+      name: string
+      catalogKey: string
+    }>
     capturedBy?: string[]
   }
 }
@@ -72,8 +77,13 @@ const mapParticipantToCombatant = (
 
 export const endPlayerTurn = async ({
   signal,
+  playerId: playerIdOverride,
+  campaignId: campaignIdOverride,
 }: IEndPlayerTurnParams = {}): Promise<IEndPlayerTurnResult> => {
-  const { baseUrl, playerId, campaignId } = getCombatApiEnv()
+  const { baseUrl, playerId, campaignId } = getCombatApiEnv({
+    playerId: playerIdOverride,
+    campaignId: campaignIdOverride,
+  })
 
   const url = new URL("/api/encounter/end-turn", baseUrl)
 
@@ -95,7 +105,11 @@ export const endPlayerTurn = async ({
     throw new Error(data.error || "Не удалось завершить ход.")
   }
 
-  if (data.encounterEnded || !data.encounter || data.encounter.status === "ended") {
+  if (
+    data.encounterEnded ||
+    !data.encounter ||
+    data.encounter.status === "ended"
+  ) {
     if (data.encounterEnded && data.encounterResult) {
       return {
         encounter: data.encounter
@@ -105,7 +119,10 @@ export const endPlayerTurn = async ({
               round: data.encounter.round,
               isPlayerTurn: data.encounter.isPlayerTurn,
               combatants: [...data.encounter.participants]
-                .sort((a, b) => (a.order ?? a.initiative) - (b.order ?? b.initiative))
+                .sort(
+                  (a, b) =>
+                    (a.order ?? a.initiative) - (b.order ?? b.initiative),
+                )
                 .map((p) =>
                   mapParticipantToCombatant(
                     p,

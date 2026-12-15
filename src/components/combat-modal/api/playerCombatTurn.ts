@@ -11,6 +11,8 @@ interface IPlayerCombatTurnParams {
   encounterId: string
   playerAction: string
   signal?: AbortSignal
+  playerId?: string
+  campaignId?: string
 }
 
 export interface IPlayerCombatTurnResult {
@@ -77,8 +79,13 @@ export const playerCombatTurn = async ({
   encounterId,
   playerAction,
   signal,
+  playerId: playerIdOverride,
+  campaignId: campaignIdOverride,
 }: IPlayerCombatTurnParams): Promise<IPlayerCombatTurnResult> => {
-  const { baseUrl, playerId, campaignId } = getCombatApiEnv()
+  const { baseUrl, playerId, campaignId } = getCombatApiEnv({
+    playerId: playerIdOverride,
+    campaignId: campaignIdOverride,
+  })
 
   const url = new URL("/api/encounter/player-turn", baseUrl)
 
@@ -113,7 +120,11 @@ export const playerCombatTurn = async ({
       }
     }
 
-    if (data.encounterEnded || !data.encounter || data.encounter?.status === "ended") {
+    if (
+      data.encounterEnded ||
+      !data.encounter ||
+      data.encounter?.status === "ended"
+    ) {
       if (data.encounterEnded && data.encounterResult) {
         return {
           encounter: data.encounter
@@ -123,9 +134,15 @@ export const playerCombatTurn = async ({
                 round: data.encounter.round,
                 isPlayerTurn: data.encounter.isPlayerTurn,
                 combatants: [...data.encounter.participants]
-                  .sort((a, b) => (a.order ?? a.initiative) - (b.order ?? b.initiative))
+                  .sort(
+                    (a, b) =>
+                      (a.order ?? a.initiative) - (b.order ?? b.initiative),
+                  )
                   .map((p) =>
-                    mapParticipantToCombatant(p, data.encounter!.currentParticipantId),
+                    mapParticipantToCombatant(
+                      p,
+                      data.encounter!.currentParticipantId,
+                    ),
                   ),
                 log: data.encounter.log || [],
               }
