@@ -202,6 +202,12 @@ export interface ICombatLogEntry {
   meta?: TCombatLogMeta
 }
 
+export interface ICombatToolCall {
+  name: string
+  ok?: boolean
+  result?: unknown
+}
+
 export interface IApiLogEntry {
   id?: string
   actorName?: string | null

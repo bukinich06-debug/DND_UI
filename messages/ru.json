@@ -288,6 +288,8 @@
     "unconscious": "Без сознания",
     "stable": "Стабилен",
     "dead": "Мёртв",
+    "fallen": "погиб",
+    "leftFight": "покинул бой",
     "deathSaves": "Спасброски от смерти",
     "successes": "Успехи",
     "failures": "Провалы",

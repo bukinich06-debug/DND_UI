@@ -3,6 +3,7 @@ import type {
   IApiEncounter,
   IApiLogEntry,
   ICombatOutcome,
+  ICombatToolCall,
 } from "../types"
 import { getCombatApiEnv } from "./env"
 import { mapEncounter, mapOutcome } from "../helpers/mapEncounter"
@@ -23,6 +24,7 @@ export interface IPlayerCombatTurnResult {
   rejectionReason?: string | null
   encounterEnded?: boolean
   encounterResult?: ICombatOutcome
+  toolCalls?: ICombatToolCall[]
 }
 
 interface IApiPlayerTurnResponse {
@@ -37,6 +39,22 @@ interface IApiPlayerTurnResponse {
   newLogEntries?: IApiLogEntry[]
   encounterEnded?: boolean
   encounterResult?: ICombatOutcome
+}
+
+const asToolCalls = (raw: unknown): ICombatToolCall[] | undefined => {
+  if (!Array.isArray(raw)) return undefined
+  const calls: ICombatToolCall[] = []
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue
+    const row = item as { name?: unknown; ok?: unknown; result?: unknown }
+    if (typeof row.name !== "string") continue
+    calls.push({
+      name: row.name,
+      ...(typeof row.ok === "boolean" ? { ok: row.ok } : {}),
+      result: row.result,
+    })
+  }
+  return calls
 }
 
 export const playerCombatTurn = async ({
@@ -103,6 +121,7 @@ export const playerCombatTurn = async ({
           say: data.say,
           encounterEnded: true,
           encounterResult: mapOutcome(data.encounterResult) ?? undefined,
+          toolCalls: asToolCalls(data.toolCalls),
         }
       }
       throw new Error("Не получен обновлённый бой в ответе.")
@@ -115,6 +134,7 @@ export const playerCombatTurn = async ({
       say: data.say,
       encounterEnded: data.encounterEnded,
       encounterResult: mapOutcome(data.encounterResult) ?? undefined,
+      toolCalls: asToolCalls(data.toolCalls),
     }
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err

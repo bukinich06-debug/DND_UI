@@ -18,6 +18,8 @@ interface IUseEncounterResult {
   networkError: boolean
   setEncounter: (encounter: IEncounter | null) => void
   bumpVersion: () => void
+  pauseUpdates: () => void
+  resumeUpdates: () => void
   pollOutcome: IEndedCombat | null
 }
 
@@ -31,9 +33,19 @@ export const useEncounter = ({
   const [error, setError] = useState<string | null>(null)
   const [networkError, setNetworkError] = useState(false)
   const versionRef = useRef(0)
+  const pausedRef = useRef(false)
 
   const bumpVersion = useCallback(() => {
     versionRef.current++
+  }, [])
+
+  const pauseUpdates = useCallback(() => {
+    pausedRef.current = true
+    versionRef.current++
+  }, [])
+
+  const resumeUpdates = useCallback(() => {
+    pausedRef.current = false
   }, [])
 
   const setEncounter = useCallback((encounter: IEncounter | null) => {
@@ -46,6 +58,11 @@ export const useEncounter = ({
     let timeoutId: NodeJS.Timeout | null = null
 
     const poll = async () => {
+      if (pausedRef.current) {
+        if (!controller.signal.aborted) timeoutId = setTimeout(poll, POLL_INTERVAL_MS)
+        return
+      }
+
       const currentVersion = ++versionRef.current
 
       try {
@@ -55,7 +72,7 @@ export const useEncounter = ({
           campaignId,
         })
 
-        if (currentVersion !== versionRef.current) return
+        if (pausedRef.current || currentVersion !== versionRef.current) return
 
         const isActive =
           data.hasActiveEncounter && Boolean(data.encounter?.active)
@@ -79,7 +96,7 @@ export const useEncounter = ({
       } catch (err: unknown) {
         if (err instanceof DOMException && err.name === "AbortError") return
 
-        if (currentVersion !== versionRef.current) return
+        if (pausedRef.current || currentVersion !== versionRef.current) return
 
         setNetworkError(true)
         setError(
@@ -112,6 +129,8 @@ export const useEncounter = ({
     networkError,
     setEncounter,
     bumpVersion,
+    pauseUpdates,
+    resumeUpdates,
     pollOutcome,
   }
 }

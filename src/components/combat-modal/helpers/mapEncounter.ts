@@ -9,6 +9,7 @@ import type {
   TCombatLogMeta,
 } from "../types"
 import { sortByTurn } from "../participant-list/helpers/sortByTurn"
+import { orderLog } from "./orderLog"
 
 const isLogMeta = (meta: unknown): meta is TCombatLogMeta => {
   if (!meta || typeof meta !== "object") return false
@@ -101,6 +102,6 @@ export const mapEncounter = (
         mapParticipant(p, apiEncounter.currentParticipantId),
       ),
     ),
-    log: rawLog.map(mapLogEntry),
+    log: orderLog(rawLog, rawLog.map(mapLogEntry)),
   }
 }

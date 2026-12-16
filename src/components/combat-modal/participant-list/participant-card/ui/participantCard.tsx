@@ -3,6 +3,7 @@
 import type { ICombatant } from "../../../types"
 import { useTranslations } from "next-intl"
 import { IconDice } from "@/components/shared/icon"
+import { outStatus } from "../helpers/outStatus"
 
 interface IParticipantCardProps {
   combatant: ICombatant
@@ -34,6 +35,7 @@ export const ParticipantCard = ({ combatant, playerPositionFeet }: IParticipantC
   const isUnconscious = isPlayer && combatant.hp === 0 && !combatant.isStable && !combatant.dead
   const isStable = isPlayer && combatant.isStable
   const isDead = isPlayer && combatant.dead
+  const enemyOut = outStatus(combatant)
 
   let statusLabel = null
   let statusColor = ""
@@ -47,6 +49,12 @@ export const ParticipantCard = ({ combatant, playerPositionFeet }: IParticipantC
   } else if (isUnconscious) {
     statusLabel = t("unconscious")
     statusColor = "text-orange-500"
+  } else if (enemyOut === "left") {
+    statusLabel = t("leftFight")
+    statusColor = "text-muted"
+  } else if (enemyOut === "fallen") {
+    statusLabel = t("fallen")
+    statusColor = "text-red-500"
   }
 
   const turnLabel = isPlayer ? t("yourTurn") : t("currentTurn")
