@@ -21,6 +21,9 @@ export const compactAttack = (meta: IAttackLogMeta, t: TLogT) => {
   return `${outcome}, ${meta.damage.total} ${damageGenitive(meta.damage.damageType)}`
 }
 
+export const compactOpportunityAttack = (meta: IAttackLogMeta, t: TLogT) =>
+  `${t("log.opportunityAttack")}: ${compactAttack(meta, t)}`
+
 const isNat1 = (meta: IAttackLogMeta) => meta.outcome === "nat1" || meta.d20.natural === 1
 
 const d20Line = (meta: IAttackLogMeta, t: TLogT) => {

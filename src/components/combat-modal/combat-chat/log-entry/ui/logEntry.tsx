@@ -12,6 +12,7 @@ import {
   attackClass,
   attackTipLines,
   compactAttack,
+  compactOpportunityAttack,
   deathSaveTipLines,
   type TLogT,
 } from "../helpers/formatLogTip"
@@ -52,7 +53,8 @@ const MoveBody = ({ meta, text, t }: { meta: IMoveLogMeta; text: string; t: TLog
     <div className="font-sans text-sm text-foreground">{text}</div>
     {meta.opportunityAttacks?.map((attack, index) => (
       <div key={`${attack.attacker}-${attack.target}-${index}`} className="mt-1 pl-3">
-        <AttackBody meta={attack} text={compactAttack(attack, t)} t={t} />
+        <ActorName name={attack.attacker} />
+        <AttackBody meta={attack} text={compactOpportunityAttack(attack, t)} t={t} />
       </div>
     ))}
   </div>
@@ -83,6 +85,8 @@ const MultiattackBody = ({ attacks, t }: { attacks: IAttackLogMeta[]; t: TLogT }
 }
 
 const compactAttackMove = (meta: IMoveLogMeta, t: TLogT) => {
+  if (meta.interruptedByOpportunity)
+    return meta.action === "approach" ? t("log.moveInterruptedApproach") : t("log.moveInterruptedRetreat")
   if (meta.fled) return t("log.fled")
   if (meta.action === "approach") return t("log.moveApproach", { feet: meta.movedFeet })
   if (meta.action === "retreat") return t("log.moveRetreat", { feet: meta.movedFeet })
@@ -164,7 +168,11 @@ export const LogEntry = ({ entry }: ILogEntryProps) => {
     return (
       <div className="mb-3">
         <ActorName name={entry.actorName} />
-        <MoveBody meta={meta} text={entry.message} t={logT} />
+        <MoveBody
+          meta={meta}
+          text={meta.interruptedByOpportunity ? compactAttackMove(meta, logT) : entry.message}
+          t={logT}
+        />
       </div>
     )
   }
