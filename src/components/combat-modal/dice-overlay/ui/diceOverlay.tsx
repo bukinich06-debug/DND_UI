@@ -5,21 +5,28 @@ import { DiceScene, type IRoll } from "@/components/dice-demo"
 interface IDiceOverlayProps {
   roll: IRoll | null
   done: boolean
+  waiting: boolean
   onDone: () => void
 }
 
-export const DiceOverlay = ({ roll, done, onDone }: IDiceOverlayProps) => {
+export const DiceOverlay = ({
+  roll,
+  done,
+  waiting,
+  onDone,
+}: IDiceOverlayProps) => {
   if (!roll) return null
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-      <div className="h-[480px] w-[420px]">
+    <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.55)_0%,transparent_62%)]">
+      <div className="h-[520px] w-[460px]">
         <DiceScene
           roll={roll}
           skin={roll.die.skin}
           done={done}
+          waiting={waiting}
           onDone={onDone}
-          cameraZ={6}
+          cameraZ={5.2}
         />
       </div>
     </div>

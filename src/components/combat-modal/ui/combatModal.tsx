@@ -63,7 +63,8 @@ export const CombatModal = ({
   const [rejectionReason, setRejectionReason] = useState<string | null>(null)
   const [holdUi, setHoldUi] = useState(false)
   const [held, setHeld] = useState<IEncounter | null>(null)
-  const { roll, done, play, finish } = useCombatDice()
+  const { roll, done, waiting, startWait, land, cancel, finish } =
+    useCombatDice()
 
   const versionRef = useRef(0)
 
@@ -92,7 +93,10 @@ export const CombatModal = ({
     clearMessage: boolean,
   ) => {
     if (result.encounterEnded && result.encounterResult) {
-      applyOutcome(result.encounter?.id || encounter?.id, result.encounterResult)
+      applyOutcome(
+        result.encounter?.id || encounter?.id,
+        result.encounterResult,
+      )
       if (clearMessage) setMessage("")
       return
     }
@@ -111,8 +115,10 @@ export const CombatModal = ({
     },
     snapshot: IEncounter | null,
     clearMessage: boolean,
+    expectDice: boolean,
   ) => {
     if (result.actionRejected) {
+      cancel()
       setRejectionReason(result.rejectionReason || t("rejection.title"))
       return
     }
@@ -122,12 +128,15 @@ export const CombatModal = ({
         .filter((combatant) => combatant.playerId === playerId)
         .map((combatant) => combatant.name) ?? [],
     )
-    const values = playerNaturals(snapshot?.log ?? [], result.encounter?.log ?? [], {
-      toolCalls: result.toolCalls,
-      actors,
-      playerId,
-    })
-    if (values.length > 0) await play(values)
+    const values = expectDice
+      ? playerNaturals(snapshot?.log ?? [], result.encounter?.log ?? [], {
+          toolCalls: result.toolCalls,
+          actors,
+          playerId,
+        })
+      : []
+    if (values.length > 0) await land(values)
+    else cancel()
     revealResult(result, clearMessage)
   }
 
@@ -149,10 +158,23 @@ export const CombatModal = ({
   const handleAdvanceTurn = async () => {
     const snapshot = encounter
     const currentVersion = beginHold(snapshot)
+    const combatant = snapshot?.combatants.find(
+      (item) => item.playerId === playerId,
+    )
+    const deathSave = Boolean(
+      combatant && combatant.hp === 0 && !combatant.isStable && !combatant.dead,
+    )
+    if (deathSave) startWait()
     try {
       const result = await advance()
-      if (currentVersion !== versionRef.current) return
-      if (result) await applyResult(result, snapshot, false)
+      if (currentVersion !== versionRef.current) {
+        cancel()
+        return
+      }
+      if (result) await applyResult(result, snapshot, false, deathSave)
+      else cancel()
+    } catch {
+      cancel()
     } finally {
       endHold(currentVersion)
     }
@@ -164,7 +186,7 @@ export const CombatModal = ({
     try {
       const result = await endTurn()
       if (currentVersion !== versionRef.current) return
-      if (result) await applyResult(result, snapshot, false)
+      if (result) await applyResult(result, snapshot, false, false)
     } finally {
       endHold(currentVersion)
     }
@@ -175,10 +197,17 @@ export const CombatModal = ({
 
     const snapshot = encounter
     const currentVersion = beginHold(snapshot)
+    startWait()
     try {
       const result = await executeTurn(playerAction)
-      if (currentVersion !== versionRef.current) return
-      if (result) await applyResult(result, snapshot, true)
+      if (currentVersion !== versionRef.current) {
+        cancel()
+        return
+      }
+      if (result) await applyResult(result, snapshot, true, true)
+      else cancel()
+    } catch {
+      cancel()
     } finally {
       endHold(currentVersion)
     }
@@ -269,7 +298,12 @@ export const CombatModal = ({
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-[4px]">
         <div className="relative flex h-[min(680px,calc(100dvh-3rem))] w-full max-w-[1200px] flex-col overflow-hidden border border-border-light bg-panel shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
-          <DiceOverlay roll={roll} done={done} onDone={finish} />
+          <DiceOverlay
+            roll={roll}
+            done={done}
+            waiting={waiting}
+            onDone={finish}
+          />
           <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
             <div>
               <h2 className="m-0 font-sans text-[22px] font-bold uppercase text-foreground">

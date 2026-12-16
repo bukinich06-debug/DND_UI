@@ -8,10 +8,17 @@ interface IDieProps {
   skin: ISkin
   done: boolean
   onDone: () => void
+  waiting?: boolean
 }
 
-export const Die = ({ roll, skin, done, onDone }: IDieProps) => {
-  const body = usePlayback(roll, onDone)
+export const Die = ({
+  roll,
+  skin,
+  done,
+  onDone,
+  waiting = false,
+}: IDieProps) => {
+  const body = usePlayback(roll, onDone, waiting)
   const glow = done ? getGlow(roll) : undefined
   const textures = getTextures(roll.die, skin)
 

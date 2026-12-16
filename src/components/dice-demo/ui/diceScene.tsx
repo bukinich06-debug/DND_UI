@@ -11,6 +11,7 @@ interface IDiceSceneProps {
   done: boolean
   onDone: () => void
   cameraZ?: number
+  waiting?: boolean
 }
 
 export const DiceScene = ({
@@ -19,6 +20,7 @@ export const DiceScene = ({
   done,
   onDone,
   cameraZ = 10,
+  waiting = false,
 }: IDiceSceneProps) => (
   <Canvas gl={{ alpha: true }} camera={{ position: [0, 0, cameraZ], fov: 30 }}>
     <ambientLight intensity={0.35} />
@@ -47,6 +49,14 @@ export const DiceScene = ({
       />
     </Environment>
 
-    {roll && <Die roll={roll} skin={skin} done={done} onDone={onDone} />}
+    {roll && (
+      <Die
+        roll={roll}
+        skin={skin}
+        done={done}
+        onDone={onDone}
+        waiting={waiting}
+      />
+    )}
   </Canvas>
 )
