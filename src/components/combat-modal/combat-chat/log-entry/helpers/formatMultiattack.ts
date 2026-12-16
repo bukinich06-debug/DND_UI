@@ -1,5 +1,7 @@
-import type { IAttackLogMeta, TMonsterTurnEvent } from "../../../types"
+import type { IAttackLogMeta, IMultiattackMeta, TMonsterTurnEvent } from "../../../types"
 import { compactAttack, type TLogT } from "./formatLogTip"
+
+type TMultiStrike = IAttackLogMeta & { multiattack: IMultiattackMeta }
 
 type TTurnBlock =
   | { kind: "event"; event: TMonsterTurnEvent }
@@ -53,21 +55,46 @@ const insPhrase = (name: string) => {
   return `${parts.slice(0, -1).map(insAdj).join(" ")} ${inflectedNoun}`
 }
 
+const isHpOut = (event: TMonsterTurnEvent) => event.kind === "out" && event.reason === "hp"
+
+const isNextStrike = (
+  event: TMonsterTurnEvent,
+  name: string,
+  lastIndex: number,
+): event is TMultiStrike =>
+  event.kind === "attack" &&
+  event.multiattack != null &&
+  event.multiattack.name === name &&
+  event.multiattack.index > lastIndex
+
 export const groupTurnEvents = (events: TMonsterTurnEvent[]): TTurnBlock[] => {
   const blocks: TTurnBlock[] = []
   let i = 0
   while (i < events.length) {
     const event = events[i]
     if (event.kind === "attack" && event.multiattack) {
-      const attacks: IAttackLogMeta[] = []
+      const attacks: IAttackLogMeta[] = [event]
+      const outs: TMonsterTurnEvent[] = []
       const name = event.multiattack.name
+      let lastIndex = event.multiattack.index
+      i += 1
       while (i < events.length) {
         const next = events[i]
-        if (next.kind !== "attack" || next.multiattack?.name !== name) break
-        attacks.push(next)
-        i += 1
+        if (isNextStrike(next, name, lastIndex)) {
+          attacks.push(next)
+          lastIndex = next.multiattack.index
+          i += 1
+          continue
+        }
+        if (isHpOut(next)) {
+          outs.push(next)
+          i += 1
+          continue
+        }
+        break
       }
       blocks.push({ kind: "multiattack", attacks })
+      for (const out of outs) blocks.push({ kind: "event", event: out })
       continue
     }
     blocks.push({ kind: "event", event })
@@ -78,7 +105,8 @@ export const groupTurnEvents = (events: TMonsterTurnEvent[]): TTurnBlock[] => {
 
 export const multiattackIntro = (attacks: IAttackLogMeta[], t: TLogT) => {
   const labels = uniqueLabels(attacks)
-  const hits = hitsPhrase(attacks.length, t)
+  const count = attacks[0]?.multiattack?.count ?? attacks.length
+  const hits = hitsPhrase(count, t)
   if (labels.length === 1) return t("log.multiattackSame", { hits, name: insPhrase(labels[0]) })
   if (labels.length > 1) return t("log.multiattackMixed", { names: labels.join(t("log.nameJoin")) })
   return t("log.multiattackBare", { hits })

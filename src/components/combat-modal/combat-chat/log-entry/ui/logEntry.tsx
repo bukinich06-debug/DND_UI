@@ -69,9 +69,13 @@ const MultiattackBody = ({ attacks, t }: { attacks: IAttackLogMeta[]; t: TLogT }
   return (
     <div>
       <div className="font-sans text-sm text-muted">{multiattackIntro(attacks, t)}</div>
-      {attacks.map((attack, strikeIndex) => (
-        <div key={`${attack.attacker}-${strikeIndex}`} className="mt-1">
-          <AttackBody meta={attack} text={strikeText(attack, strikeIndex + 1, mixed, t)} t={t} />
+      {attacks.map((attack) => (
+        <div key={`${attack.attacker}-${attack.multiattack?.index ?? attack.attackName}`} className="mt-1">
+          <AttackBody
+            meta={attack}
+            text={strikeText(attack, attack.multiattack?.index ?? 1, mixed, t)}
+            t={t}
+          />
         </div>
       ))}
     </div>
