@@ -374,6 +374,8 @@
       "moveApproach": "approach, {feet} ft.",
       "moveRetreat": "retreat, {feet} ft.",
       "moveAway": "move away, {feet} ft.",
+      "moveInterruptedApproach": "cannot close in",
+      "moveInterruptedRetreat": "cannot get away",
       "fled": "fled combat",
       "left": "leaves combat",
       "out": "is out",
