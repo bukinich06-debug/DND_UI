@@ -38,7 +38,6 @@ export const CombatModal = ({
     loading,
     networkError,
     setEncounter,
-    bumpVersion,
     pauseUpdates,
     resumeUpdates,
     pollOutcome,
@@ -63,6 +62,7 @@ export const CombatModal = ({
   const [message, setMessage] = useState("")
   const [rejectionReason, setRejectionReason] = useState<string | null>(null)
   const [holdUi, setHoldUi] = useState(false)
+  const [held, setHeld] = useState<IEncounter | null>(null)
   const { roll, done, play, finish } = useCombatDice()
 
   const versionRef = useRef(0)
@@ -109,6 +109,7 @@ export const CombatModal = ({
       rejectionReason?: string | null
       toolCalls?: ICombatToolCall[]
     },
+    snapshot: IEncounter | null,
     clearMessage: boolean,
   ) => {
     if (result.actionRejected) {
@@ -116,57 +117,70 @@ export const CombatModal = ({
       return
     }
 
-    const values = playerNaturals(
-      encounter?.log ?? [],
-      result.encounter?.log ?? [],
-      result.toolCalls,
+    const actors = new Set(
+      snapshot?.combatants
+        .filter((combatant) => combatant.playerId === playerId)
+        .map((combatant) => combatant.name) ?? [],
     )
-    if (values.length > 0) {
-      pauseUpdates()
-      await play(values)
-      resumeUpdates()
-    }
+    const values = playerNaturals(snapshot?.log ?? [], result.encounter?.log ?? [], {
+      toolCalls: result.toolCalls,
+      actors,
+      playerId,
+    })
+    if (values.length > 0) await play(values)
     revealResult(result, clearMessage)
   }
 
-  const handleAdvanceTurn = async () => {
+  const beginHold = (snapshot: IEncounter | null) => {
     const currentVersion = ++versionRef.current
-    bumpVersion()
+    setHeld(snapshot)
+    pauseUpdates()
     setHoldUi(true)
+    return currentVersion
+  }
+
+  const endHold = (currentVersion: number) => {
+    if (currentVersion !== versionRef.current) return
+    setHeld(null)
+    resumeUpdates()
+    setHoldUi(false)
+  }
+
+  const handleAdvanceTurn = async () => {
+    const snapshot = encounter
+    const currentVersion = beginHold(snapshot)
     try {
       const result = await advance()
       if (currentVersion !== versionRef.current) return
-      if (result) await applyResult(result, false)
+      if (result) await applyResult(result, snapshot, false)
     } finally {
-      if (currentVersion === versionRef.current) setHoldUi(false)
+      endHold(currentVersion)
     }
   }
 
   const handleEndTurn = async () => {
-    const currentVersion = ++versionRef.current
-    bumpVersion()
-    setHoldUi(true)
+    const snapshot = encounter
+    const currentVersion = beginHold(snapshot)
     try {
       const result = await endTurn()
       if (currentVersion !== versionRef.current) return
-      if (result) await applyResult(result, false)
+      if (result) await applyResult(result, snapshot, false)
     } finally {
-      if (currentVersion === versionRef.current) setHoldUi(false)
+      endHold(currentVersion)
     }
   }
 
   const handlePlayerTurn = async (playerAction: string) => {
     if (!playerAction.trim()) return
 
-    const currentVersion = ++versionRef.current
-    bumpVersion()
-    setHoldUi(true)
+    const snapshot = encounter
+    const currentVersion = beginHold(snapshot)
     try {
       const result = await executeTurn(playerAction)
       if (currentVersion !== versionRef.current) return
-      if (result) await applyResult(result, true)
+      if (result) await applyResult(result, snapshot, true)
     } finally {
-      if (currentVersion === versionRef.current) setHoldUi(false)
+      endHold(currentVersion)
     }
   }
 
@@ -193,11 +207,13 @@ export const CombatModal = ({
     )
   }
 
-  if (outcome) {
+  if (outcome && !holdUi) {
     return <CombatOutcome outcome={outcome} onClose={closeOutcome} />
   }
 
-  if (!encounter) {
+  const view = held ?? encounter
+
+  if (!view) {
     if (networkError) {
       return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-[4px]">
@@ -212,7 +228,7 @@ export const CombatModal = ({
     return null
   }
 
-  if (!encounter.active) return null
+  if (!view.active) return null
 
   const weapons = getWeaponsFromInventory(items)
 
@@ -223,7 +239,7 @@ export const CombatModal = ({
   const potionCount = potions.reduce((sum, p) => sum + p.qty, 0)
 
   const playerCombatant =
-    encounter.combatants.find((c) => c.playerId === playerId) || null
+    view.combatants.find((c) => c.playerId === playerId) || null
   const isPlayerUnconscious =
     playerCombatant &&
     playerCombatant.hp === 0 &&
@@ -232,14 +248,14 @@ export const CombatModal = ({
   const isPlayerStable = playerCombatant && playerCombatant.isStable
   const isPlayerDead = playerCombatant && playerCombatant.dead
   const canPlayerAct =
-    encounter.isPlayerTurn &&
+    view.isPlayerTurn &&
     !isPlayerUnconscious &&
     !isPlayerStable &&
     !isPlayerDead &&
     !isAnyActionInProgress
 
   let disabledReason = null
-  if (encounter.isPlayerTurn) {
+  if (view.isPlayerTurn) {
     if (isPlayerDead) {
       disabledReason = t("cannotActDead")
     } else if (isPlayerStable) {
@@ -260,18 +276,18 @@ export const CombatModal = ({
                 {t("title")}
               </h2>
               <div className="mt-0.5 font-sans text-xs text-muted">
-                {t("round", { number: encounter.round })}
+                {t("round", { number: view.round })}
               </div>
             </div>
             <div className="flex items-center gap-4">
               <div className="font-sans text-xs text-muted">
-                {encounter.isPlayerTurn ? (
+                {view.isPlayerTurn ? (
                   <span className="font-bold text-accent">{t("yourTurn")}</span>
                 ) : (
                   t("enemyTurn")
                 )}
               </div>
-              {encounter.isPlayerTurn ? (
+              {view.isPlayerTurn ? (
                 isPlayerUnconscious || isPlayerStable ? (
                   <button
                     onClick={handleAdvanceTurn}
@@ -324,10 +340,10 @@ export const CombatModal = ({
           )}
 
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
-            <ParticipantList combatants={encounter.combatants} />
+            <ParticipantList combatants={view.combatants} />
             <div className="flex min-h-0 flex-1 overflow-hidden">
               <CombatChat
-                log={encounter.log}
+                log={view.log}
                 isPlayerTurn={canPlayerAct}
                 message={message}
                 onMessageChange={setMessage}
@@ -336,7 +352,7 @@ export const CombatModal = ({
               />
               <AbilitiesPanel
                 weapons={weapons}
-                combatants={encounter.combatants}
+                combatants={view.combatants}
                 playerId={playerId}
                 potionCount={potionCount}
                 player={player}

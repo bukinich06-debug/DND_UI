@@ -41,6 +41,7 @@ export const useEncounter = ({
 
   const pauseUpdates = useCallback(() => {
     pausedRef.current = true
+    versionRef.current++
   }, [])
 
   const resumeUpdates = useCallback(() => {
