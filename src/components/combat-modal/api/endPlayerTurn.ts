@@ -5,7 +5,7 @@ import type {
   ICombatOutcome,
 } from "../types"
 import { getCombatApiEnv } from "./env"
-import { mapEncounter } from "../helpers/mapEncounter"
+import { mapEncounter, mapOutcome } from "../helpers/mapEncounter"
 
 interface IEndPlayerTurnParams {
   signal?: AbortSignal
@@ -74,7 +74,7 @@ export const endPlayerTurn = async ({
             })
           : null,
         encounterEnded: true,
-        encounterResult: data.encounterResult,
+        encounterResult: mapOutcome(data.encounterResult) ?? undefined,
       }
     }
     throw new Error(data.error || "Не удалось завершить ход.")
@@ -83,6 +83,6 @@ export const endPlayerTurn = async ({
   return {
     encounter: mapEncounter(data.encounter, { logFallback: data.newLogEntries }),
     encounterEnded: data.encounterEnded,
-    encounterResult: data.encounterResult,
+    encounterResult: mapOutcome(data.encounterResult) ?? undefined,
   }
 }

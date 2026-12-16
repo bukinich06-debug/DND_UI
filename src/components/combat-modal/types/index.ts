@@ -49,16 +49,24 @@ export interface IEncounter {
   log: ICombatLogEntry[]
 }
 
+export type TEncounterOutcome = "victory" | "captured" | "defeat" | "fled" | "abandoned"
+export type THeroFate = "dead" | "stable" | "revived"
+
+export interface IEncounterMonsterRef {
+  name: string
+  catalogKey: string
+}
+
 export interface ICombatOutcome {
   victory: boolean
-  outcome?: "victory" | "captured" | "defeat" | "fled"
+  outcome?: TEncounterOutcome
   defeated: string[]
   survivors: string[]
-  defeatedMonsters: {
-    name: string
-    catalogKey: string
-  }[]
+  defeatedMonsters: IEncounterMonsterRef[]
   capturedBy?: string[]
+  leftEnemies?: IEncounterMonsterRef[]
+  heroSurvived?: boolean
+  heroFate?: THeroFate
 }
 
 export type TRollMode = "normal" | "advantage" | "disadvantage"
@@ -86,6 +94,12 @@ export interface IAttackDamageMeta {
   modifiers?: TDamageModifierKind[]
 }
 
+export interface IMultiattackMeta {
+  name: string
+  index: number
+  count: number
+}
+
 export interface IAttackLogMeta {
   kind: "attack"
   attacker: string
@@ -101,6 +115,7 @@ export interface IAttackLogMeta {
   effects?: string[]
   isOpportunityAttack?: boolean
   targetIsOut?: boolean
+  multiattack?: IMultiattackMeta
 }
 
 export interface IMoveLogMeta {
@@ -133,7 +148,8 @@ export interface IDeathSaveLogMeta {
 export interface IOutLogMeta {
   kind: "out"
   name: string
-  reason?: "hp" | "death" | "fled"
+  reason?: "hp" | "death" | "fled" | "left"
+  catalogKey?: string
 }
 
 export interface IBonusLogMeta {

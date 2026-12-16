@@ -3,6 +3,7 @@ import type {
   IApiLogEntry,
   IApiParticipant,
   ICombatLogEntry,
+  ICombatOutcome,
   ICombatant,
   IEncounter,
   TCombatLogMeta,
@@ -58,6 +59,21 @@ const mapLogEntry = (entry: IApiLogEntry, index: number): ICombatLogEntry => {
     message: entry.message,
     actorName: entry.actorName ?? undefined,
     meta: isLogMeta(entry.meta) ? entry.meta : undefined,
+  }
+}
+
+export const mapOutcome = (data: ICombatOutcome | null | undefined): ICombatOutcome | null => {
+  if (!data) return null
+  return {
+    victory: data.victory,
+    outcome: data.outcome,
+    defeated: data.defeated ?? [],
+    survivors: data.survivors ?? [],
+    defeatedMonsters: data.defeatedMonsters ?? [],
+    capturedBy: data.capturedBy,
+    leftEnemies: data.leftEnemies ?? [],
+    heroSurvived: data.heroSurvived,
+    heroFate: data.heroFate,
   }
 }
 

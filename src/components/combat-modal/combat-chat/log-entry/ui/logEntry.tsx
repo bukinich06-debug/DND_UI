@@ -15,6 +15,12 @@ import {
   deathSaveTipLines,
   type TLogT,
 } from "../helpers/formatLogTip"
+import {
+  groupTurnEvents,
+  isMixedMultiattack,
+  multiattackIntro,
+  strikeText,
+} from "../helpers/formatMultiattack"
 
 interface ILogEntryProps {
   entry: ICombatLogEntry
@@ -58,6 +64,24 @@ const EventBody = ({ event, t }: { event: TMonsterTurnEvent; t: TLogT }) => {
   return <div className="font-sans text-sm text-muted">{compactNeutral(event, t)}</div>
 }
 
+const MultiattackBody = ({ attacks, t }: { attacks: IAttackLogMeta[]; t: TLogT }) => {
+  const mixed = isMixedMultiattack(attacks)
+  return (
+    <div>
+      <div className="font-sans text-sm text-muted">{multiattackIntro(attacks, t)}</div>
+      {attacks.map((attack) => (
+        <div key={`${attack.attacker}-${attack.multiattack?.index ?? attack.attackName}`} className="mt-1">
+          <AttackBody
+            meta={attack}
+            text={strikeText(attack, attack.multiattack?.index ?? 1, mixed, t)}
+            t={t}
+          />
+        </div>
+      ))}
+    </div>
+  )
+}
+
 const compactAttackMove = (meta: IMoveLogMeta, t: TLogT) => {
   if (meta.fled) return t("log.fled")
   if (meta.action === "approach") return t("log.moveApproach", { feet: meta.movedFeet })
@@ -67,6 +91,7 @@ const compactAttackMove = (meta: IMoveLogMeta, t: TLogT) => {
 
 const compactNeutral = (event: TMonsterTurnEvent, t: TLogT) => {
   if (event.kind === "out") {
+    if (event.reason === "left") return t("log.left")
     if (event.reason === "fled") return t("log.fled")
     if (event.reason === "death") return t("log.died")
     return t("log.out")
@@ -101,18 +126,25 @@ export const LogEntry = ({ entry }: ILogEntryProps) => {
   }
 
   if (meta?.kind === "monster_turn") {
-    const hasEvents = meta.events.length > 0
+    const blocks = groupTurnEvents(meta.events)
     return (
       <div className="mb-3">
         <ActorName name={entry.actorName} />
         {meta.say && <div className="font-sans text-sm italic text-foreground">«{meta.say}»</div>}
-        {hasEvents &&
-          meta.events.map((event, index) => (
-            <div key={`${event.kind}-${index}`} className="mt-1">
-              <EventBody event={event} t={logT} />
+        {blocks.map((block, index) => {
+          if (block.kind === "multiattack")
+            return (
+              <div key={`multi-${index}`} className="mt-1">
+                <MultiattackBody attacks={block.attacks} t={logT} />
+              </div>
+            )
+          return (
+            <div key={`${block.event.kind}-${index}`} className="mt-1">
+              <EventBody event={block.event} t={logT} />
             </div>
-          ))}
-        {!hasEvents && !meta.say && (
+          )
+        })}
+        {blocks.length === 0 && !meta.say && (
           <div className="font-sans text-sm text-foreground">{entry.message}</div>
         )}
       </div>

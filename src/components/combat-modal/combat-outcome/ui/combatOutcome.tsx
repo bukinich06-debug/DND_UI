@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl"
 import type { ICombatOutcome } from "../../types"
+import { fateKey } from "../helpers/fateKey"
 
 interface ICombatOutcomeProps {
   outcome: ICombatOutcome
@@ -13,6 +14,9 @@ export const CombatOutcome = ({ outcome, onClose }: ICombatOutcomeProps) => {
 
   const outcomeType = outcome.outcome || (outcome.victory ? "victory" : "defeat")
   const title = t(outcomeType)
+  const leftEnemies = outcome.leftEnemies ?? []
+  const isAbandoned = outcomeType === "abandoned"
+  const heroFate = isAbandoned ? fateKey(outcome.heroFate, outcome.heroSurvived) : null
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-[4px]">
@@ -20,6 +24,10 @@ export const CombatOutcome = ({ outcome, onClose }: ICombatOutcomeProps) => {
         <h2 className="m-0 text-center font-sans text-[28px] font-bold uppercase text-foreground">
           {title}
         </h2>
+
+        {heroFate && (
+          <p className="m-0 text-center font-sans text-base text-foreground">{t(heroFate)}</p>
+        )}
 
         {outcomeType === "captured" && outcome.capturedBy && outcome.capturedBy.length > 0 && (
           <div className="flex flex-col gap-2">
@@ -36,7 +44,7 @@ export const CombatOutcome = ({ outcome, onClose }: ICombatOutcomeProps) => {
           </div>
         )}
 
-        {outcome.defeated.length > 0 && (
+        {!isAbandoned && outcome.defeated.length > 0 && (
           <div className="flex flex-col gap-2">
             <h3 className="m-0 font-sans text-sm font-semibold uppercase text-muted">
               {t("defeated")}
@@ -51,7 +59,7 @@ export const CombatOutcome = ({ outcome, onClose }: ICombatOutcomeProps) => {
           </div>
         )}
 
-        {outcome.survivors.length > 0 && (
+        {!isAbandoned && outcome.survivors.length > 0 && (
           <div className="flex flex-col gap-2">
             <h3 className="m-0 font-sans text-sm font-semibold uppercase text-accent">
               {t("survivors")}
@@ -64,6 +72,27 @@ export const CombatOutcome = ({ outcome, onClose }: ICombatOutcomeProps) => {
               ))}
             </ul>
           </div>
+        )}
+
+        {isAbandoned && leftEnemies.length > 0 && (
+          <div className="flex flex-col gap-2">
+            <h3 className="m-0 font-sans text-sm font-semibold uppercase text-muted">
+              {t("leftEnemies")}
+            </h3>
+            <ul className="m-0 list-none p-0">
+              {leftEnemies.map((enemy, idx) => (
+                <li key={`${enemy.catalogKey}-${idx}`} className="mb-1 font-sans text-sm text-foreground">
+                  • {enemy.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {!isAbandoned && leftEnemies.length > 0 && (
+          <p className="m-0 font-sans text-sm text-muted">
+            {t("leftList", { names: leftEnemies.map((enemy) => enemy.name).join(", ") })}
+          </p>
         )}
 
         <button

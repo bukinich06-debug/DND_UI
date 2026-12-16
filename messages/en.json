@@ -315,6 +315,12 @@
       "defeat": "Defeat",
       "captured": "You are Captured",
       "fled": "You fled the battle",
+      "abandoned": "The enemies overcame you and left",
+      "heroSurvived": "You survived",
+      "heroRevived": "You survived and regained consciousness",
+      "heroDied": "You died",
+      "leftEnemies": "Left",
+      "leftList": "Left: {names}",
       "defeated": "Defeated",
       "survivors": "Survivors",
       "capturedBy": "Captured by",
@@ -367,9 +373,23 @@
       "moveRetreat": "retreat, {feet} ft.",
       "moveAway": "move away, {feet} ft.",
       "fled": "fled combat",
+      "left": "leaves combat",
       "out": "is out",
       "died": "dies",
-      "bonus": "bonus action"
+      "bonus": "bonus action",
+      "multiattackSame": "Multiattack: {hits} {name}",
+      "multiattackMixed": "Multiattack: {names}",
+      "multiattackBare": "Multiattack: {hits}",
+      "nameJoin": " and ",
+      "hits": {
+        "one": "one strike",
+        "two": "two strikes",
+        "three": "three strikes",
+        "four": "four strikes",
+        "other": "{count} strikes"
+      },
+      "strike": "Strike {index}: {result}",
+      "strikeNamed": "Strike {index} ({name}): {result}"
     }
   },
   "dice": {

@@ -315,6 +315,12 @@
       "defeat": "Поражение",
       "captured": "Вы в плену",
       "fled": "Вы сбежали из боя",
+      "abandoned": "Враги одолели вас и ушли",
+      "heroSurvived": "Вы выжили",
+      "heroRevived": "Вы выжили и пришли в себя",
+      "heroDied": "Вы погибли",
+      "leftEnemies": "Ушли",
+      "leftList": "Ушли: {names}",
       "defeated": "Выбыли из боя",
       "survivors": "Уцелели",
       "capturedBy": "Захвачены",
@@ -367,9 +373,23 @@
       "moveRetreat": "отступление, {feet} фт.",
       "moveAway": "отход, {feet} фт.",
       "fled": "бегство из боя",
+      "left": "покидает бой",
       "out": "выбывает из боя",
       "died": "погибает",
-      "bonus": "бонусное действие"
+      "bonus": "бонусное действие",
+      "multiattackSame": "Мультиатака: {hits} {name}",
+      "multiattackMixed": "Мультиатака: {names}",
+      "multiattackBare": "Мультиатака: {hits}",
+      "nameJoin": " и ",
+      "hits": {
+        "one": "один удар",
+        "two": "два удара",
+        "three": "три удара",
+        "four": "четыре удара",
+        "other": "{count} ударов"
+      },
+      "strike": "{index}-й удар: {result}",
+      "strikeNamed": "{index}-й удар ({name}): {result}"
     }
   },
   "dice": {
