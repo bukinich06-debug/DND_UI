@@ -19,7 +19,7 @@ export const DiceOverlay = ({
 
   return (
     <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-[radial-gradient(ellipse_at_center,rgba(0,0,0,0.55)_0%,transparent_62%)]">
-      <div className="h-[520px] w-[460px]">
+      <div className="h-[280px] w-[240px]">
         <DiceScene
           roll={roll}
           skin={roll.die.skin}
