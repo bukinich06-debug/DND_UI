@@ -162,7 +162,11 @@ export const CombatModal = ({
       (item) => item.playerId === playerId,
     )
     const deathSave = Boolean(
-      combatant && combatant.hp === 0 && !combatant.isStable && !combatant.dead,
+      snapshot?.isPlayerTurn &&
+        combatant &&
+        combatant.hp === 0 &&
+        !combatant.isStable &&
+        !combatant.dead,
     )
     if (deathSave) startWait()
     try {
