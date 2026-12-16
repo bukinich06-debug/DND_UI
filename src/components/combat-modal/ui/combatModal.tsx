@@ -12,9 +12,12 @@ import { CombatChat } from "../combat-chat"
 import { AbilitiesPanel } from "../abilities-panel"
 import { CombatOutcome } from "../combat-outcome"
 import { ActionRejectionModal } from "../action-rejection-modal"
+import { DiceOverlay, useCombatDice } from "../dice-overlay"
 import { getWeaponsFromInventory } from "../helpers/getWeaponsFromInventory"
+import { playerNaturals } from "../helpers/playerNaturals"
 import type { IInventoryItem } from "@/components/shared/types"
 import type { IPlayer } from "@/components/character-panel/types"
+import type { ICombatOutcome, ICombatToolCall, IEncounter } from "../types"
 
 interface ICombatModalProps {
   items: IInventoryItem[]
@@ -36,6 +39,8 @@ export const CombatModal = ({
     networkError,
     setEncounter,
     bumpVersion,
+    pauseUpdates,
+    resumeUpdates,
     pollOutcome,
   } = useEncounter({
     playerId,
@@ -57,6 +62,8 @@ export const CombatModal = ({
 
   const [message, setMessage] = useState("")
   const [rejectionReason, setRejectionReason] = useState<string | null>(null)
+  const [holdUi, setHoldUi] = useState(false)
+  const { roll, done, play, finish } = useCombatDice()
 
   const versionRef = useRef(0)
 
@@ -76,37 +83,75 @@ export const CombatModal = ({
     campaignId,
   })
 
+  const revealResult = (
+    result: {
+      encounter: IEncounter | null
+      encounterEnded?: boolean
+      encounterResult?: ICombatOutcome | null
+    },
+    clearMessage: boolean,
+  ) => {
+    if (result.encounterEnded && result.encounterResult) {
+      applyOutcome(result.encounter?.id || encounter?.id, result.encounterResult)
+      if (clearMessage) setMessage("")
+      return
+    }
+    if (result.encounter?.active) setEncounter(result.encounter)
+    if (clearMessage) setMessage("")
+  }
+
+  const applyResult = async (
+    result: {
+      encounter: IEncounter | null
+      encounterEnded?: boolean
+      encounterResult?: ICombatOutcome | null
+      actionRejected?: boolean
+      rejectionReason?: string | null
+      toolCalls?: ICombatToolCall[]
+    },
+    clearMessage: boolean,
+  ) => {
+    if (result.actionRejected) {
+      setRejectionReason(result.rejectionReason || t("rejection.title"))
+      return
+    }
+
+    const values = playerNaturals(
+      encounter?.log ?? [],
+      result.encounter?.log ?? [],
+      result.toolCalls,
+    )
+    if (values.length > 0) {
+      pauseUpdates()
+      await play(values)
+      resumeUpdates()
+    }
+    revealResult(result, clearMessage)
+  }
+
   const handleAdvanceTurn = async () => {
     const currentVersion = ++versionRef.current
     bumpVersion()
-    const result = await advance()
-    if (currentVersion !== versionRef.current) return
-    if (result) {
-      if (result.encounterEnded && result.encounterResult) {
-        applyOutcome(
-          result.encounter?.id || encounter?.id,
-          result.encounterResult,
-        )
-        return
-      }
-      if (result.encounter?.active) setEncounter(result.encounter)
+    setHoldUi(true)
+    try {
+      const result = await advance()
+      if (currentVersion !== versionRef.current) return
+      if (result) await applyResult(result, false)
+    } finally {
+      if (currentVersion === versionRef.current) setHoldUi(false)
     }
   }
 
   const handleEndTurn = async () => {
     const currentVersion = ++versionRef.current
     bumpVersion()
-    const result = await endTurn()
-    if (currentVersion !== versionRef.current) return
-    if (result) {
-      if (result.encounterEnded && result.encounterResult) {
-        applyOutcome(
-          result.encounter?.id || encounter?.id,
-          result.encounterResult,
-        )
-        return
-      }
-      if (result.encounter?.active) setEncounter(result.encounter)
+    setHoldUi(true)
+    try {
+      const result = await endTurn()
+      if (currentVersion !== versionRef.current) return
+      if (result) await applyResult(result, false)
+    } finally {
+      if (currentVersion === versionRef.current) setHoldUi(false)
     }
   }
 
@@ -115,23 +160,13 @@ export const CombatModal = ({
 
     const currentVersion = ++versionRef.current
     bumpVersion()
-    const result = await executeTurn(playerAction)
-    if (currentVersion !== versionRef.current) return
-    if (result) {
-      if (result.actionRejected) {
-        setRejectionReason(result.rejectionReason || t("rejection.title"))
-        return
-      }
-      if (result.encounterEnded && result.encounterResult) {
-        applyOutcome(
-          result.encounter?.id || encounter?.id,
-          result.encounterResult,
-        )
-        setMessage("")
-        return
-      }
-      if (result.encounter?.active) setEncounter(result.encounter)
-      setMessage("")
+    setHoldUi(true)
+    try {
+      const result = await executeTurn(playerAction)
+      if (currentVersion !== versionRef.current) return
+      if (result) await applyResult(result, true)
+    } finally {
+      if (currentVersion === versionRef.current) setHoldUi(false)
     }
   }
 
@@ -146,7 +181,7 @@ export const CombatModal = ({
   }, [])
 
   const isAnyActionInProgress =
-    playerTurnLoading || endTurnLoading || advanceLoading
+    playerTurnLoading || endTurnLoading || advanceLoading || holdUi
 
   if (loading) {
     return (
@@ -217,7 +252,8 @@ export const CombatModal = ({
   return (
     <>
       <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-[4px]">
-        <div className="flex h-[min(680px,calc(100dvh-3rem))] w-full max-w-[1200px] flex-col overflow-hidden border border-border-light bg-panel shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
+        <div className="relative flex h-[min(680px,calc(100dvh-3rem))] w-full max-w-[1200px] flex-col overflow-hidden border border-border-light bg-panel shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
+          <DiceOverlay roll={roll} done={done} onDone={finish} />
           <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
             <div>
               <h2 className="m-0 font-sans text-[22px] font-bold uppercase text-foreground">
@@ -296,7 +332,7 @@ export const CombatModal = ({
                 message={message}
                 onMessageChange={setMessage}
                 onSubmit={handlePlayerTurn}
-                loading={playerTurnLoading}
+                loading={playerTurnLoading || holdUi}
               />
               <AbilitiesPanel
                 weapons={weapons}

@@ -1,3 +1,5 @@
+"use client"
+
 import { Environment, Lightformer } from "@react-three/drei"
 import { Canvas } from "@react-three/fiber"
 import type { IRoll, ISkin } from "../types"
@@ -8,10 +10,17 @@ interface IDiceSceneProps {
   skin: ISkin
   done: boolean
   onDone: () => void
+  cameraZ?: number
 }
 
-export const DiceScene = ({ roll, skin, done, onDone }: IDiceSceneProps) => (
-  <Canvas camera={{ position: [0, 0, 10], fov: 30 }}>
+export const DiceScene = ({
+  roll,
+  skin,
+  done,
+  onDone,
+  cameraZ = 10,
+}: IDiceSceneProps) => (
+  <Canvas gl={{ alpha: true }} camera={{ position: [0, 0, cameraZ], fov: 30 }}>
     <ambientLight intensity={0.35} />
     <directionalLight position={[2, 4, 8]} intensity={1.4} />
 

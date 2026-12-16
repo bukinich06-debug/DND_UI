@@ -288,6 +288,8 @@
     "unconscious": "Unconscious",
     "stable": "Stable",
     "dead": "Dead",
+    "fallen": "dead",
+    "leftFight": "left the fight",
     "deathSaves": "Death Saves",
     "successes": "Successes",
     "failures": "Failures",
