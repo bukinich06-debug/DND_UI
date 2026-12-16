@@ -1,9 +1,10 @@
 "use client"
 
 import { useTranslations } from "next-intl"
-import type { ICombatLogEntry } from "../../types"
+import type { ICombatLogEntry, ICombatant } from "../../types"
 import { useRef, useEffect } from "react"
 import { LogEntry } from "../log-entry"
+import { ActionEconomyIcons } from "../../action-economy-icons"
 
 interface ICombatChatProps {
   log: ICombatLogEntry[]
@@ -12,6 +13,7 @@ interface ICombatChatProps {
   onMessageChange: (message: string) => void
   onSubmit: (message: string) => void
   loading: boolean
+  playerCombatant: ICombatant | null
 }
 
 export const CombatChat = ({
@@ -21,6 +23,7 @@ export const CombatChat = ({
   onMessageChange,
   onSubmit,
   loading,
+  playerCombatant,
 }: ICombatChatProps) => {
   const t = useTranslations("combat")
   const logRef = useRef<HTMLDivElement>(null)
@@ -50,6 +53,15 @@ export const CombatChat = ({
       </div>
 
       <form onSubmit={handleSubmit} className="shrink-0 p-4">
+        {playerCombatant && (
+          <div className="mb-2">
+            <ActionEconomyIcons
+              actionUsed={playerCombatant.actionUsed}
+              bonusActionUsed={playerCombatant.bonusActionUsed}
+              reactionUsed={playerCombatant.reactionUsed}
+            />
+          </div>
+        )}
         <textarea
           value={message}
           onChange={(e) => onMessageChange(e.target.value)}
