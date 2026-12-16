@@ -310,7 +310,8 @@
       "feet": "фт.",
       "available": "Доступно",
       "spent": "Потрачено",
-      "notYourTurn": "Не ваш ход"
+      "notYourTurn": "Не ваш ход",
+      "iconsLabel": "Экономия действий"
     },
     "outcome": {
       "victory": "Победа!",

@@ -387,6 +387,7 @@ export const CombatModal = ({
                 onMessageChange={setMessage}
                 onSubmit={handlePlayerTurn}
                 loading={playerTurnLoading || holdUi}
+                playerCombatant={playerCombatant}
               />
               <AbilitiesPanel
                 weapons={weapons}

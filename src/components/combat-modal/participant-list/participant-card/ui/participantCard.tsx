@@ -3,6 +3,7 @@
 import type { ICombatant } from "../../../types"
 import { useTranslations } from "next-intl"
 import { IconDice } from "@/components/shared/icon"
+import { ActionEconomyIcons } from "../../../action-economy-icons"
 import { outStatus } from "../helpers/outStatus"
 
 interface IParticipantCardProps {
@@ -67,99 +68,110 @@ export const ParticipantCard = ({ combatant, playerPositionFeet }: IParticipantC
 
   return (
     <div className={cardClass} aria-current={isCurrentTurn ? "true" : undefined}>
-      <div className="mb-2 flex items-start justify-between">
-        <div className="flex-1">
-          <div className="font-sans text-sm font-semibold text-foreground">
-            {combatant.name}
+      <div className="flex gap-2">
+        <ActionEconomyIcons
+          actionUsed={combatant.actionUsed}
+          bonusActionUsed={combatant.bonusActionUsed}
+          reactionUsed={combatant.reactionUsed}
+          layout="col"
+        />
+
+        <div className="min-w-0 flex-1">
+          <div className="mb-2 flex items-start justify-between">
+            <div className="flex-1">
+              <div className="font-sans text-sm font-semibold text-foreground">
+                {combatant.name}
+              </div>
+              <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span className="font-sans text-xs text-muted">{typeLabel}</span>
+                <span
+                  className="inline-flex items-center gap-1 font-mono text-xs text-muted"
+                  title={t("initiative")}
+                >
+                  <span className="text-accent" aria-hidden>
+                    <IconDice />
+                  </span>
+                  <span>{t("initiative")}</span>
+                  <span className="text-foreground">{combatant.initiative}</span>
+                </span>
+              </div>
+            </div>
+            {isCurrentTurn && (
+              <div className="ml-2 font-sans text-xs font-bold uppercase text-accent">
+                {turnLabel}
+              </div>
+            )}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="font-sans text-xs text-muted">{typeLabel}</span>
-            <span
-              className="inline-flex items-center gap-1 font-mono text-xs text-muted"
-              title={t("initiative")}
-            >
-              <span className="text-accent" aria-hidden>
-                <IconDice />
-              </span>
-              <span>{t("initiative")}</span>
-              <span className="text-foreground">{combatant.initiative}</span>
+
+          <div className="mb-1 flex items-center justify-between font-mono text-xs">
+            <span className="text-muted">{t("hp")}</span>
+            <span className="text-foreground">
+              {combatant.hp} / {combatant.maxHp}
             </span>
           </div>
-        </div>
-        {isCurrentTurn && (
-          <div className="ml-2 font-sans text-xs font-bold uppercase text-accent">
-            {turnLabel}
+
+          <div className="mb-2 h-1.5 overflow-hidden bg-panel">
+            <div
+              className="h-full bg-accent transition-all"
+              style={{ width: `${hpPercent}%` }}
+            />
           </div>
-        )}
-      </div>
 
-      <div className="mb-1 flex items-center justify-between font-mono text-xs">
-        <span className="text-muted">{t("hp")}</span>
-        <span className="text-foreground">
-          {combatant.hp} / {combatant.maxHp}
-        </span>
-      </div>
+          {statusLabel && (
+            <div className={`mb-2 font-sans text-xs font-semibold ${statusColor}`}>
+              {statusLabel}
+            </div>
+          )}
 
-      <div className="mb-2 h-1.5 overflow-hidden bg-panel">
-        <div
-          className="h-full bg-accent transition-all"
-          style={{ width: `${hpPercent}%` }}
-        />
-      </div>
-
-      {statusLabel && (
-        <div className={`mb-2 font-sans text-xs font-semibold ${statusColor}`}>
-          {statusLabel}
-        </div>
-      )}
-
-      {isUnconscious && (
-        <div className="mb-2 border-t border-border pt-2">
-          <div className="mb-1 font-sans text-xs font-semibold text-muted">
-            {t("deathSaves")}
-          </div>
-          <div className="flex items-center justify-between">
-            <div className="flex flex-col gap-0.5">
-              <div className="font-mono text-[10px] text-muted">
-                {t("successes")}
+          {isUnconscious && (
+            <div className="mb-2 border-t border-border pt-2">
+              <div className="mb-1 font-sans text-xs font-semibold text-muted">
+                {t("deathSaves")}
               </div>
-              <div className="flex gap-1">
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={`success-${i}`}
-                    className={`h-3 w-3 rounded-full border ${
-                      i < (combatant.deathSaveSuccess ?? 0)
-                        ? "border-green-500 bg-green-500"
-                        : "border-gray-600 bg-transparent"
-                    }`}
-                  />
-                ))}
+              <div className="flex items-center justify-between">
+                <div className="flex flex-col gap-0.5">
+                  <div className="font-mono text-[10px] text-muted">
+                    {t("successes")}
+                  </div>
+                  <div className="flex gap-1">
+                    {[0, 1, 2].map((i) => (
+                      <div
+                        key={`success-${i}`}
+                        className={`h-3 w-3 rounded-full border ${
+                          i < (combatant.deathSaveSuccess ?? 0)
+                            ? "border-green-500 bg-green-500"
+                            : "border-gray-600 bg-transparent"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="flex flex-col gap-0.5">
+                  <div className="font-mono text-[10px] text-muted">
+                    {t("failures")}
+                  </div>
+                  <div className="flex gap-1">
+                    {[0, 1, 2].map((i) => (
+                      <div
+                        key={`fail-${i}`}
+                        className={`h-3 w-3 rounded-full border ${
+                          i < (combatant.deathSaveFail ?? 0)
+                            ? "border-red-500 bg-red-500"
+                            : "border-gray-600 bg-transparent"
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
-            <div className="flex flex-col gap-0.5">
-              <div className="font-mono text-[10px] text-muted">
-                {t("failures")}
-              </div>
-              <div className="flex gap-1">
-                {[0, 1, 2].map((i) => (
-                  <div
-                    key={`fail-${i}`}
-                    className={`h-3 w-3 rounded-full border ${
-                      i < (combatant.deathSaveFail ?? 0)
-                        ? "border-red-500 bg-red-500"
-                        : "border-gray-600 bg-transparent"
-                    }`}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
+          )}
 
-      {!isPlayer && (
-        <div className="font-mono text-xs text-muted">{distanceLabel}</div>
-      )}
+          {!isPlayer && (
+            <div className="font-mono text-xs text-muted">{distanceLabel}</div>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

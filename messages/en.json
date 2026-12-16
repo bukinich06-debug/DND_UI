@@ -310,7 +310,8 @@
       "feet": "ft.",
       "available": "Available",
       "spent": "Spent",
-      "notYourTurn": "Not your turn"
+      "notYourTurn": "Not your turn",
+      "iconsLabel": "Action economy"
     },
     "outcome": {
       "victory": "Victory!",
