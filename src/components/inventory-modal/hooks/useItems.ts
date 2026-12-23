@@ -17,7 +17,7 @@ interface IUseItemsResult {
   unequip: (item: IInventoryItem) => Promise<void>
 }
 
-export const useItems = (): IUseItemsResult => {
+export const useItems = (playerId?: string): IUseItemsResult => {
   const [items, setItems] = useState<IInventoryItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -29,7 +29,7 @@ export const useItems = (): IUseItemsResult => {
     setLoading(true)
     setError(null)
 
-    getItems({ signal: controller.signal })
+    getItems({ signal: controller.signal, playerId })
       .then(setItems)
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return
@@ -45,10 +45,10 @@ export const useItems = (): IUseItemsResult => {
       })
 
     return () => controller.abort()
-  }, [])
+  }, [playerId])
 
   const reload = async () => {
-    setItems(await getItems())
+    setItems(await getItems({ playerId }))
   }
 
   const equip = async (item: IInventoryItem) => {

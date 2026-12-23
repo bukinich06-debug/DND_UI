@@ -24,7 +24,15 @@ interface IPurseContextValue {
 
 const PurseContext = createContext<IPurseContextValue | null>(null)
 
-export const usePurseState = (): IPurseContextValue => {
+interface IUsePurseStateParams {
+  playerId?: string
+  campaignId?: string
+}
+
+export const usePurseState = ({
+  playerId,
+  campaignId,
+}: IUsePurseStateParams = {}): IPurseContextValue => {
   const [purse, setPurse] = useState<IPurse | null>(null)
   const [coinsCp, setCoinsCp] = useState<number | null>(null)
   const [deltaCp, setDeltaCp] = useState(0)
@@ -44,7 +52,7 @@ export const usePurseState = (): IPurseContextValue => {
   useEffect(() => {
     const controller = new AbortController()
 
-    getCoins({ signal: controller.signal })
+    getCoins({ signal: controller.signal, playerId, campaignId })
       .then((data) => {
         setPurse(data.coins)
         setCoinsCp(data.coinsCp)
@@ -65,7 +73,7 @@ export const usePurseState = (): IPurseContextValue => {
       controller.abort()
       if (flashTimer.current) clearTimeout(flashTimer.current)
     }
-  }, [])
+  }, [playerId, campaignId])
 
   const clearFlash = () => {
     setDeltaCp(0)
@@ -74,7 +82,7 @@ export const usePurseState = (): IPurseContextValue => {
 
   const refresh = async () => {
     try {
-      const data = await getCoins()
+      const data = await getCoins({ playerId, campaignId })
       const prevCp = coinsCpRef.current
       const prevPurse = purseRef.current
       const nextDelta =

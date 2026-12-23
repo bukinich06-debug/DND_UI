@@ -2,6 +2,8 @@ import type { IPurse } from "@/components/shared/types"
 
 interface IGetCoinsParams {
   signal?: AbortSignal
+  playerId?: string
+  campaignId?: string
 }
 
 interface ICoinBalance {
@@ -20,10 +22,13 @@ export interface ICoinsResult {
 
 export const getCoins = async ({
   signal,
+  playerId: playerIdOverride,
+  campaignId: campaignIdOverride,
 }: IGetCoinsParams = {}): Promise<ICoinsResult> => {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL
-  const campaignId = process.env.NEXT_PUBLIC_COMPANY_ID
-  const playerId = process.env.NEXT_PUBLIC_PLAYER_ID
+  const campaignId =
+    campaignIdOverride || process.env.NEXT_PUBLIC_COMPANY_ID
+  const playerId = playerIdOverride || process.env.NEXT_PUBLIC_PLAYER_ID
 
   if (!baseUrl || !campaignId || !playerId)
     throw new Error("Не заданы переменные окружения для запроса монет.")
