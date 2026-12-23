@@ -429,5 +429,16 @@
     "starting": "Starting combat…",
     "loading": "Loading scenarios…",
     "empty": "No scenarios available."
+  },
+  "devInventory": {
+    "title": "Inventory test",
+    "scenario": "Preset",
+    "pickScenario": "Choose a preset",
+    "itemsCount": "Items: {count}",
+    "coinsCp": "Coins (cp): {coinsCp}",
+    "start": "Open inventory",
+    "starting": "Opening inventory…",
+    "loading": "Loading presets…",
+    "empty": "No presets available."
   }
 }

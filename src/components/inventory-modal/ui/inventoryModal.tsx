@@ -20,12 +20,13 @@ const CATEGORY_FILTERS: CategoryFilter[] = [
 
 interface IInventoryModalProps {
   onClose: () => void
+  playerId?: string
 }
 
-export const InventoryModal = ({ onClose }: IInventoryModalProps) => {
+export const InventoryModal = ({ onClose, playerId }: IInventoryModalProps) => {
   const t = useTranslations("inventory")
   const { items, loading, error, busy, actionError, equip, unequip } =
-    useItems()
+    useItems(playerId)
   const {
     search,
     setSearch,
