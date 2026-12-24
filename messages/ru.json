@@ -459,5 +459,18 @@
     "customWeight": "Вес (фнт)",
     "createCustom": "Создать предмет",
     "creating": "Создаём…"
+  },
+  "devShop": {
+    "title": "Тест магазина",
+    "scenario": "Пресет",
+    "pickScenario": "Выберите пресет",
+    "itemsCount": "Товаров: {count}",
+    "coinsCp": "Монет (cp): {coinsCp}",
+    "applyPreset": "Применить пресет",
+    "openCurrent": "Открыть текущий магазин",
+    "openInventory": "Открыть инвентарь игрока",
+    "starting": "Применяем пресет…",
+    "loading": "Загрузка пресетов…",
+    "empty": "Нет доступных пресетов."
   }
 }

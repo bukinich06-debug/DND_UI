@@ -4,14 +4,16 @@ interface IBuyItemParams {
   npcId: string
   itemId: string
   quantity: number
+  playerId?: string
 }
 
 export const buyItem = async ({
   npcId,
   itemId,
   quantity,
+  playerId: playerIdOverride,
 }: IBuyItemParams): Promise<void> => {
-  const { baseUrl, playerId } = getShopApiEnv()
+  const { baseUrl, playerId } = getShopApiEnv(playerIdOverride)
 
   const url = new URL(`/api/shop/${npcId}/buy`, baseUrl)
 

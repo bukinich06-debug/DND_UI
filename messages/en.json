@@ -459,5 +459,18 @@
     "customWeight": "Weight (lbs)",
     "createCustom": "Create item",
     "creating": "Creating…"
+  },
+  "devShop": {
+    "title": "Shop test",
+    "scenario": "Preset",
+    "pickScenario": "Choose a preset",
+    "itemsCount": "Items: {count}",
+    "coinsCp": "Coins (cp): {coinsCp}",
+    "applyPreset": "Apply preset",
+    "openCurrent": "Open current shop",
+    "openInventory": "Open player inventory",
+    "starting": "Applying preset…",
+    "loading": "Loading presets…",
+    "empty": "No presets available."
   }
 }

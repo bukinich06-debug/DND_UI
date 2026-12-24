@@ -1,8 +1,5 @@
 import type { ITurnReply } from "@/components/shared/types"
-import {
-  getTurnApiEnv,
-  readApiError,
-} from "@/components/adventure/composer/api/env"
+import { getTurnApiEnv } from "@/components/adventure/composer/api/env"
 import type { ITurnResult } from "@/components/adventure/composer/api/postTurn"
 
 interface IPostPurchaseNarrationParams {
@@ -10,6 +7,8 @@ interface IPostPurchaseNarrationParams {
   itemName: string
   quantity: number
   totalPriceCp: number
+  playerId?: string
+  campaignId?: string
 }
 
 const isTurnResult = (value: unknown): value is ITurnResult => {
@@ -26,8 +25,24 @@ export const postPurchaseNarration = async ({
   itemName,
   quantity,
   totalPriceCp,
+  playerId: playerIdOverride,
+  campaignId: campaignIdOverride,
 }: IPostPurchaseNarrationParams): Promise<ITurnReply[]> => {
-  const { baseUrl, campaignId, playerId } = getTurnApiEnv()
+  let baseUrl: string
+  let campaignId: string
+  let playerId: string
+  try {
+    const env = getTurnApiEnv()
+    baseUrl = env.baseUrl
+    campaignId = campaignIdOverride || env.campaignId
+    playerId = playerIdOverride || env.playerId
+  } catch {
+    /* Нет активной игровой сессии / env — покупка уже прошла, нарратив не нужен. */
+    return []
+  }
+
+  if (!campaignId || !playerId) return []
+
   const url = new URL("/api/turn", baseUrl)
 
   const res = await fetch(url, {

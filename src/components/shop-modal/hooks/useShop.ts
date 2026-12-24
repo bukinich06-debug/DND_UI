@@ -21,12 +21,16 @@ interface IUseShopResult {
 
 interface IUseShopParams {
   npcId: string
+  playerId?: string
+  campaignId?: string
   onPurchaseSuccess?: (replies: ITurnReply[]) => Promise<void>
   onPurchaseAwaitingChange?: (awaiting: boolean) => void
 }
 
 export const useShop = ({
   npcId,
+  playerId,
+  campaignId,
   onPurchaseSuccess,
   onPurchaseAwaitingChange,
 }: IUseShopParams): IUseShopResult => {
@@ -46,7 +50,7 @@ export const useShop = ({
     setLoading(true)
     setError(null)
 
-    getShop({ npcId, signal: controller.signal })
+    getShop({ npcId, playerId, signal: controller.signal })
       .then(setShop)
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return
@@ -62,11 +66,11 @@ export const useShop = ({
       })
 
     return () => controller.abort()
-  }, [npcId])
+  }, [npcId, playerId])
 
   const reload = async () => {
     if (!shop) return
-    setShop(await getShop({ npcId: shop.npcId }))
+    setShop(await getShop({ npcId: shop.npcId, playerId }))
   }
 
   const buy = async (item: IShopItem, quantity: number) => {
@@ -75,7 +79,12 @@ export const useShop = ({
     setBuyError(null)
     setBuySuccess(null)
     try {
-      await buyItem({ npcId: shop.npcId, itemId: item.id, quantity })
+      await buyItem({
+        npcId: shop.npcId,
+        itemId: item.id,
+        quantity,
+        playerId,
+      })
       await reload()
       await refreshPurse()
 
@@ -92,6 +101,8 @@ export const useShop = ({
           itemName: item.name,
           quantity,
           totalPriceCp: item.priceCp * quantity,
+          playerId,
+          campaignId,
         })
           .then(onPurchaseSuccess)
           .catch(() => {
