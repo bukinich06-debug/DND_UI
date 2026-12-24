@@ -4,14 +4,16 @@ import { getShopApiEnv } from "./env"
 
 interface IGetShopParams {
   npcId: string
+  playerId?: string
   signal?: AbortSignal
 }
 
 export const getShop = async ({
   npcId,
+  playerId: playerIdOverride,
   signal,
 }: IGetShopParams): Promise<IShopData> => {
-  const { baseUrl, playerId } = getShopApiEnv()
+  const { baseUrl, playerId } = getShopApiEnv(playerIdOverride)
 
   const url = new URL(`/api/shop/${npcId}`, baseUrl)
   url.searchParams.set("playerId", playerId)

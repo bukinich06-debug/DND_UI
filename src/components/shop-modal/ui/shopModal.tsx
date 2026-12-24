@@ -14,6 +14,8 @@ import type { IShopItem } from "../types"
 interface IShopModalProps {
   npcId: string
   onClose: () => void
+  playerId?: string
+  campaignId?: string
   onPurchaseSuccess?: (replies: ITurnReply[]) => Promise<void>
   onPurchaseAwaitingChange?: (awaiting: boolean) => void
 }
@@ -21,12 +23,20 @@ interface IShopModalProps {
 export const ShopModal = ({
   npcId,
   onClose,
+  playerId,
+  campaignId,
   onPurchaseSuccess,
   onPurchaseAwaitingChange,
 }: IShopModalProps) => {
   const t = useTranslations("shop")
   const { shop, loading, error, buying, buyError, buySuccess, cooldown, buy } =
-    useShop({ npcId, onPurchaseSuccess, onPurchaseAwaitingChange })
+    useShop({
+      npcId,
+      playerId,
+      campaignId,
+      onPurchaseSuccess,
+      onPurchaseAwaitingChange,
+    })
   const [selected, setSelected] = useState<IShopItem | null>(null)
 
   useEffect(() => {
