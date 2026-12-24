@@ -21,7 +21,7 @@ export const ItemList = ({
   const t = useTranslations("inventory")
 
   return (
-    <div className="scrollable flex-1 overflow-y-auto border-r border-border">
+    <div className="scrollable min-h-0 flex-1 overflow-y-auto border-r border-border">
       {items.map((item) => (
         <button
           key={item.id}

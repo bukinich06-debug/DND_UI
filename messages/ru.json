@@ -144,7 +144,8 @@
     "gp": "зм",
     "ep": "эм",
     "sp": "см",
-    "cp": "мм"
+    "cp": "мм",
+    "free": "Бесплатно"
   },
   "sidebar": {
     "situation": "Ситуация",
@@ -234,6 +235,18 @@
     "buy": "Купить",
     "bought": "Куплено",
     "boughtItem": "Куплено: {name}",
+    "boughtCount": "Куплено товаров: {count}",
+    "free": "Бесплатно",
+    "addToCart": "В корзину",
+    "removeFromCart": "Убрать из корзины",
+    "inCart": "В корзине",
+    "inCartQty": "В корзине: {count}",
+    "cart": "Корзина",
+    "cartEmpty": "Корзина пуста.",
+    "cartCount": "{count, plural, one {# позиция} few {# позиции} many {# позиций} other {# позиций}}",
+    "cartTotal": "Итого",
+    "clearCart": "Очистить",
+    "buyAll": "Купить всё",
     "properties": "Свойства",
     "weight": "Вес",
     "weightUnit": "фнт",
