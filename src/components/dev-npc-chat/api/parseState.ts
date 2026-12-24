@@ -1,7 +1,27 @@
+import type { IPurse } from "@/components/shared/types"
 import type { INpcChatTestState } from "../types"
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   Boolean(value) && typeof value === "object" && !Array.isArray(value)
+
+const parseCoins = (value: unknown): IPurse | undefined => {
+  if (!isRecord(value)) return undefined
+  if (
+    typeof value.pp !== "number" ||
+    typeof value.gp !== "number" ||
+    typeof value.ep !== "number" ||
+    typeof value.sp !== "number" ||
+    typeof value.cp !== "number"
+  )
+    return undefined
+  return {
+    pp: value.pp,
+    gp: value.gp,
+    ep: value.ep,
+    sp: value.sp,
+    cp: value.cp,
+  }
+}
 
 export const parseState = (value: unknown): INpcChatTestState | null => {
   if (!isRecord(value)) return null
@@ -96,11 +116,12 @@ export const parseState = (value: unknown): INpcChatTestState | null => {
       appearance: typeof npc.appearance === "string" ? npc.appearance : null,
       shopSpecialtyKey:
         typeof npc.shopSpecialtyKey === "string" ? npc.shopSpecialtyKey : null,
+      coins: parseCoins(npc.coins),
     },
     player: {
       id: player.id,
       name: player.name,
-      coins: player.coins,
+      coins: parseCoins(player.coins),
     },
     relation,
     knowledge,

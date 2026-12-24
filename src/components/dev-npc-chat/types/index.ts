@@ -1,3 +1,5 @@
+import type { IPurse } from "@/components/shared/types"
+
 export type SourceMode = "presets" | "db"
 
 export interface INpcChatPreset {
@@ -18,11 +20,12 @@ export interface INpcChatTestState {
     personality: string | null
     appearance: string | null
     shopSpecialtyKey: string | null
+    coins?: IPurse
   }
   player: {
     id: string
     name: string
-    coins?: unknown
+    coins?: IPurse
   }
   relation: {
     score: number

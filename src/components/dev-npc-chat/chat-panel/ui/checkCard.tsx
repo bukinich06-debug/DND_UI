@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl"
 import { IconDice } from "@/components/shared/icon"
+import { skillLabel } from "../../helpers/skillLabel"
 import type { ICheckOutcome, IRequestedCheck } from "../../types"
 
 interface ICheckCardProps {
@@ -35,7 +36,7 @@ export const CheckCard = ({
       </div>
       <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[13px] text-foreground-dim">
         <span>
-          {t("checkSkill")}: {check.skill}
+          {t("checkSkill")}: {skillLabel(check.skill)}
         </span>
         <span>
           {t("checkDc")}: {check.dc}
