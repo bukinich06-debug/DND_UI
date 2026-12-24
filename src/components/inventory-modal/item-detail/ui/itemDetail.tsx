@@ -1,7 +1,7 @@
-import type { IInventoryItem } from "@/components/shared/types"
+import type { EquipSlot, IInventoryItem } from "@/components/shared/types"
 import { ActionBtn } from "@/components/shared/action-btn"
 import { ItemIcon } from "../../helpers/itemIcon"
-import { canEquip } from "../../helpers/resolveEquipSlot"
+import { canEquip, resolveEquipSlots } from "../../helpers/resolveEquipSlot"
 import { RARITY_COLORS } from "../../helpers/rarityColors"
 import { useTranslations } from "next-intl"
 
@@ -10,8 +10,9 @@ interface IItemDetailProps {
   unit: string
   busy: boolean
   actionError: string | null
-  onEquip: (item: IInventoryItem) => void
+  onEquip: (item: IInventoryItem, slot?: EquipSlot) => void
   onUnequip: (item: IInventoryItem) => void
+  onDrop: (item: IInventoryItem) => void
 }
 
 export const ItemDetail = ({
@@ -21,8 +22,11 @@ export const ItemDetail = ({
   actionError,
   onEquip,
   onUnequip,
+  onDrop,
 }: IItemDetailProps) => {
   const t = useTranslations("inventory")
+  const slots = canEquip(item) ? resolveEquipSlots(item) : []
+  const dualHand = slots.length === 2
 
   return (
     <div className="scrollable w-[280px] shrink-0 overflow-y-auto p-5">
@@ -90,20 +94,37 @@ export const ItemDetail = ({
             onClick={() => onUnequip(item)}
           />
         )}
-        {canEquip(item) && (
+        {dualHand && (
+          <>
+            <ActionBtn
+              label={t("actions.equipMainHand")}
+              primary
+              disabled={busy}
+              onClick={() => onEquip(item, "mainHand")}
+            />
+            <ActionBtn
+              label={t("actions.equipOffHand")}
+              primary
+              disabled={busy}
+              onClick={() => onEquip(item, "offHand")}
+            />
+          </>
+        )}
+        {!dualHand && slots.length === 1 && (
           <ActionBtn
             label={t("actions.equip")}
             primary
             disabled={busy}
-            onClick={() => onEquip(item)}
+            onClick={() => onEquip(item, slots[0])}
           />
         )}
-        {item.category === "consumables" && (
-          <ActionBtn label={t("actions.use")} primary disabled={busy} />
-        )}
-        <ActionBtn label={t("actions.inspect")} disabled={busy} />
         {item.category !== "quest" && (
-          <ActionBtn label={t("actions.drop")} danger disabled={busy} />
+          <ActionBtn
+            label={t("actions.drop")}
+            danger
+            disabled={busy}
+            onClick={() => onDrop(item)}
+          />
         )}
       </div>
     </div>

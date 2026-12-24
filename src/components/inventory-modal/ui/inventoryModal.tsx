@@ -1,5 +1,6 @@
 "use client"
 
+import { useEffect } from "react"
 import { IconSearch, IconX } from "@/components/shared/icon"
 import { Purse } from "@/components/shared/purse"
 import type { CategoryFilter } from "@/components/shared/types"
@@ -18,15 +19,31 @@ const CATEGORY_FILTERS: CategoryFilter[] = [
   "other",
 ]
 
+const WEIGHT_LIMIT = 120
+
 interface IInventoryModalProps {
   onClose: () => void
   playerId?: string
+  reloadToken?: number
 }
 
-export const InventoryModal = ({ onClose, playerId }: IInventoryModalProps) => {
+export const InventoryModal = ({
+  onClose,
+  playerId,
+  reloadToken,
+}: IInventoryModalProps) => {
   const t = useTranslations("inventory")
-  const { items, loading, error, busy, actionError, equip, unequip } =
-    useItems(playerId)
+  const {
+    items,
+    loading,
+    error,
+    busy,
+    actionError,
+    clearActionError,
+    equip,
+    unequip,
+    drop,
+  } = useItems({ playerId, reloadToken })
   const {
     search,
     setSearch,
@@ -38,6 +55,16 @@ export const InventoryModal = ({ onClose, playerId }: IInventoryModalProps) => {
     totalWeight,
   } = useInventoryFilter(items)
   const unit = t("unit")
+  const overloaded = totalWeight > WEIGHT_LIMIT
+
+  useEffect(() => {
+    clearActionError()
+  }, [selected?.id, search, category])
+
+  const handleClose = () => {
+    clearActionError()
+    onClose()
+  }
 
   let listArea = (
     <div className="flex flex-1 overflow-hidden">
@@ -56,6 +83,7 @@ export const InventoryModal = ({ onClose, playerId }: IInventoryModalProps) => {
           actionError={actionError}
           onEquip={equip}
           onUnequip={unequip}
+          onDrop={drop}
         />
       )}
     </div>
@@ -77,7 +105,7 @@ export const InventoryModal = ({ onClose, playerId }: IInventoryModalProps) => {
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-6 backdrop-blur-[4px]"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose()
+        if (e.target === e.currentTarget) handleClose()
       }}
     >
       <div className="flex h-[620px] w-full max-w-[860px] flex-col overflow-hidden border border-border-light bg-panel shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
@@ -86,11 +114,24 @@ export const InventoryModal = ({ onClose, playerId }: IInventoryModalProps) => {
             <h2 className="m-0 font-sans text-[22px] font-bold uppercase text-foreground">
               {t("title")}
             </h2>
-            <div className="mt-0.5 text-xs text-muted">
-              {t("weight")}:{" "}
-              <span className="font-mono text-foreground-dim">
-                {t("weightValue", { total: totalWeight, max: 120, unit })}
+            <div className="mt-0.5 flex flex-wrap items-center gap-x-0 gap-y-1 text-xs text-muted">
+              <span>
+                {t("weight")}:{" "}
+                <span
+                  className={`font-mono ${overloaded ? "text-combat" : "text-foreground-dim"}`}
+                >
+                  {t("weightValue", {
+                    total: totalWeight,
+                    max: WEIGHT_LIMIT,
+                    unit,
+                  })}
+                </span>
               </span>
+              {overloaded && (
+                <span className="ml-2 border border-combat px-[5px] py-px text-[11px] font-semibold uppercase tracking-wide text-combat">
+                  {t("overloaded")}
+                </span>
+              )}
               <span className="mx-2 inline-block text-border-light">·</span>
               {t("purse")}: <Purse />
               <span className="mx-2 inline-block text-border-light">·</span>
@@ -112,7 +153,7 @@ export const InventoryModal = ({ onClose, playerId }: IInventoryModalProps) => {
             </div>
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               className="flex size-8 cursor-pointer items-center justify-center border border-border bg-transparent text-muted"
             >
               <IconX />

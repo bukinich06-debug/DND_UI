@@ -1,25 +1,43 @@
 "use client"
 
+import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { InventoryModal } from "@/components/inventory-modal"
 import { PurseProvider } from "@/components/shared/purse"
+import { GrantPanel } from "../grant-panel"
 import { useScenarios } from "../hooks/useScenarios"
 import { useStartInventory } from "../hooks/useStartInventory"
+import {
+  TEST_INVENTORY_CAMPAIGN_ID,
+  TEST_INVENTORY_PLAYER_ID,
+} from "../types"
 
 export const DevInventory = () => {
   const t = useTranslations("devInventory")
-  const { scenarios, selected, selectedId, setSelectedId, loading, error } =
-    useScenarios()
+  const {
+    scenarios,
+    catalog,
+    selected,
+    selectedId,
+    setSelectedId,
+    loading,
+    error,
+  } = useScenarios()
   const {
     session,
     open,
     starting,
     error: startError,
-    start,
+    applyPreset,
+    openCurrent,
     close,
   } = useStartInventory()
+  const [reloadToken, setReloadToken] = useState(0)
 
   const pageError = error || startError
+  const bumpReload = () => setReloadToken((n) => n + 1)
+  const grantPlayerId = session?.playerId ?? TEST_INVENTORY_PLAYER_ID
+  const grantCampaignId = session?.campaignId ?? TEST_INVENTORY_CAMPAIGN_ID
 
   if (loading) {
     return (
@@ -76,14 +94,31 @@ export const DevInventory = () => {
           <p className="m-0 text-sm text-muted">{t("empty")}</p>
         )}
 
-        <button
-          type="button"
-          onClick={() => start(selectedId)}
-          disabled={!selectedId || starting}
-          className="w-fit cursor-pointer border border-accent bg-accent px-4 py-2 font-sans text-sm font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {starting ? t("starting") : t("start")}
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => applyPreset(selectedId)}
+            disabled={!selectedId || starting}
+            className="w-fit cursor-pointer border border-accent bg-accent px-4 py-2 font-sans text-sm font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {starting ? t("starting") : t("applyPreset")}
+          </button>
+          <button
+            type="button"
+            onClick={openCurrent}
+            disabled={starting}
+            className="w-fit cursor-pointer border border-border-light bg-panel-alt px-4 py-2 font-sans text-sm text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {t("openCurrent")}
+          </button>
+        </div>
+
+        <GrantPanel
+          playerId={grantPlayerId}
+          campaignId={grantCampaignId}
+          catalog={catalog}
+          onGranted={bumpReload}
+        />
 
         {pageError && (
           <p className="m-0 font-sans text-sm text-red-400">{pageError}</p>
@@ -96,7 +131,11 @@ export const DevInventory = () => {
           playerId={session.playerId}
           campaignId={session.campaignId}
         >
-          <InventoryModal playerId={session.playerId} onClose={close} />
+          <InventoryModal
+            playerId={session.playerId}
+            reloadToken={reloadToken}
+            onClose={close}
+          />
         </PurseProvider>
       )}
     </div>

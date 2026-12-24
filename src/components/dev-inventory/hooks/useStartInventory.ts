@@ -2,14 +2,19 @@
 
 import { useState } from "react"
 import { startInventory } from "../api/startInventory"
-import type { IInventorySession } from "../types"
+import {
+  TEST_INVENTORY_CAMPAIGN_ID,
+  TEST_INVENTORY_PLAYER_ID,
+  type IInventorySession,
+} from "../types"
 
 interface IUseStartInventoryResult {
   session: IInventorySession | null
   open: boolean
   starting: boolean
   error: string | null
-  start: (scenarioId: string) => Promise<void>
+  applyPreset: (scenarioId: string) => Promise<void>
+  openCurrent: () => void
   close: () => void
 }
 
@@ -19,7 +24,7 @@ export const useStartInventory = (): IUseStartInventoryResult => {
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const start = async (scenarioId: string) => {
+  const applyPreset = async (scenarioId: string) => {
     if (!scenarioId.trim()) return
     setStarting(true)
     setError(null)
@@ -35,7 +40,21 @@ export const useStartInventory = (): IUseStartInventoryResult => {
     }
   }
 
+  const openCurrent = () => {
+    setError(null)
+    if (session) {
+      setOpen(true)
+      return
+    }
+    setSession({
+      scenarioId: "current",
+      campaignId: TEST_INVENTORY_CAMPAIGN_ID,
+      playerId: TEST_INVENTORY_PLAYER_ID,
+    })
+    setOpen(true)
+  }
+
   const close = () => setOpen(false)
 
-  return { session, open, starting, error, start, close }
+  return { session, open, starting, error, applyPreset, openCurrent, close }
 }

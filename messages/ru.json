@@ -177,7 +177,7 @@
     "title": "Инвентарь",
     "weight": "Вес",
     "weightValue": "{total} / {max} {unit}",
-    "unit": "кг",
+    "unit": "фнт",
     "purse": "Монеты",
     "itemsCount": "{count, plural, one {# предмет} few {# предмета} many {# предметов} other {# предметов}}",
     "searchPlaceholder": "Поиск предметов...",
@@ -185,6 +185,7 @@
     "loading": "Загрузка предметов…",
     "error": "Не удалось загрузить предметы.",
     "equipError": "Не удалось надеть или снять предмет.",
+    "overloaded": "Перегруз",
     "equipped": "Надето",
     "equipSlot": {
       "mainHand": "В руке",
@@ -213,9 +214,9 @@
     },
     "actions": {
       "equip": "Надеть",
+      "equipMainHand": "В основную руку",
+      "equipOffHand": "Во вторую руку",
       "unequip": "Снять",
-      "use": "Использовать",
-      "inspect": "Осмотреть",
       "drop": "Выбросить"
     }
   },
@@ -235,7 +236,7 @@
     "boughtItem": "Куплено: {name}",
     "properties": "Свойства",
     "weight": "Вес",
-    "weightUnit": "кг"
+    "weightUnit": "фнт"
   },
   "combat": {
     "title": "Боевой режим",
@@ -436,9 +437,27 @@
     "pickScenario": "Выберите пресет",
     "itemsCount": "Предметов: {count}",
     "coinsCp": "Монет (cp): {coinsCp}",
+    "applyPreset": "Применить пресет",
+    "openCurrent": "Открыть текущий инвентарь",
     "start": "Открыть инвентарь",
     "starting": "Открываем инвентарь…",
     "loading": "Загрузка пресетов…",
-    "empty": "Нет доступных пресетов."
+    "empty": "Нет доступных пресетов.",
+    "grantTitle": "Добавить предмет",
+    "grantCatalogHint": "Выдать предмет из каталога (POST /api/items/grant).",
+    "catalogKey": "Ключ каталога",
+    "catalogKeyManual": "Или введите ключ вручную",
+    "catalogKeyPlaceholder": "например dagger",
+    "pickCatalogKey": "Выберите предмет",
+    "quantity": "Количество",
+    "grant": "Выдать из каталога",
+    "granting": "Выдаём…",
+    "customHint": "Или создать свой предмет (POST /api/items).",
+    "customName": "Название",
+    "customKind": "Тип",
+    "customDescription": "Описание",
+    "customWeight": "Вес (фнт)",
+    "createCustom": "Создать предмет",
+    "creating": "Создаём…"
   }
 }
