@@ -177,7 +177,7 @@
     "title": "Inventory",
     "weight": "Weight",
     "weightValue": "{total} / {max} {unit}",
-    "unit": "lb",
+    "unit": "lbs",
     "purse": "Coins",
     "itemsCount": "{count, plural, one {# item} other {# items}}",
     "searchPlaceholder": "Search items...",
@@ -185,6 +185,7 @@
     "loading": "Loading items…",
     "error": "Could not load items.",
     "equipError": "Could not equip or unequip the item.",
+    "overloaded": "Overloaded",
     "equipped": "Equipped",
     "equipSlot": {
       "mainHand": "Main hand",
@@ -213,9 +214,9 @@
     },
     "actions": {
       "equip": "Equip",
+      "equipMainHand": "Main hand",
+      "equipOffHand": "Off-hand",
       "unequip": "Unequip",
-      "use": "Use",
-      "inspect": "Inspect",
       "drop": "Drop"
     }
   },
@@ -235,7 +236,7 @@
     "boughtItem": "Bought: {name}",
     "properties": "Properties",
     "weight": "Weight",
-    "weightUnit": "lb"
+    "weightUnit": "lbs"
   },
   "combat": {
     "title": "Combat Mode",
@@ -436,9 +437,27 @@
     "pickScenario": "Choose a preset",
     "itemsCount": "Items: {count}",
     "coinsCp": "Coins (cp): {coinsCp}",
+    "applyPreset": "Apply preset",
+    "openCurrent": "Open current inventory",
     "start": "Open inventory",
     "starting": "Opening inventory…",
     "loading": "Loading presets…",
-    "empty": "No presets available."
+    "empty": "No presets available.",
+    "grantTitle": "Add item",
+    "grantCatalogHint": "Grant a catalog item (POST /api/items/grant).",
+    "catalogKey": "Catalog key",
+    "catalogKeyManual": "Or type a key manually",
+    "catalogKeyPlaceholder": "e.g. dagger",
+    "pickCatalogKey": "Choose an item",
+    "quantity": "Quantity",
+    "grant": "Grant from catalog",
+    "granting": "Granting…",
+    "customHint": "Or create a custom item (POST /api/items).",
+    "customName": "Name",
+    "customKind": "Kind",
+    "customDescription": "Description",
+    "customWeight": "Weight (lbs)",
+    "createCustom": "Create item",
+    "creating": "Creating…"
   }
 }

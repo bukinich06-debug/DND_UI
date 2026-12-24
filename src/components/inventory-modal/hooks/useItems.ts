@@ -1,11 +1,17 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import type { IInventoryItem } from "@/components/shared/types"
+import type { EquipSlot, IInventoryItem } from "@/components/shared/types"
+import { dropItem } from "../api/dropItem"
 import { equipItem } from "../api/equipItem"
 import { getItems } from "../api/getItems"
 import { unequipItem } from "../api/unequipItem"
 import { resolveEquipSlot } from "../helpers/resolveEquipSlot"
+
+interface IUseItemsParams {
+  playerId?: string
+  reloadToken?: number
+}
 
 interface IUseItemsResult {
   items: IInventoryItem[]
@@ -13,11 +19,16 @@ interface IUseItemsResult {
   error: string | null
   busy: boolean
   actionError: string | null
-  equip: (item: IInventoryItem) => Promise<void>
+  clearActionError: () => void
+  equip: (item: IInventoryItem, slot?: EquipSlot) => Promise<void>
   unequip: (item: IInventoryItem) => Promise<void>
+  drop: (item: IInventoryItem) => Promise<void>
 }
 
-export const useItems = (playerId?: string): IUseItemsResult => {
+export const useItems = ({
+  playerId,
+  reloadToken = 0,
+}: IUseItemsParams = {}): IUseItemsResult => {
   const [items, setItems] = useState<IInventoryItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -45,17 +56,22 @@ export const useItems = (playerId?: string): IUseItemsResult => {
       })
 
     return () => controller.abort()
-  }, [playerId])
+  }, [playerId, reloadToken])
 
   const reload = async () => {
     setItems(await getItems({ playerId }))
   }
 
-  const equip = async (item: IInventoryItem) => {
+  const clearActionError = () => setActionError(null)
+
+  const equip = async (item: IInventoryItem, slot?: EquipSlot) => {
     setBusy(true)
     setActionError(null)
     try {
-      await equipItem({ itemId: item.id, slot: resolveEquipSlot(item) })
+      await equipItem({
+        itemId: item.id,
+        slot: slot ?? resolveEquipSlot(item),
+      })
       await reload()
     } catch (err: unknown) {
       setActionError(
@@ -81,5 +97,30 @@ export const useItems = (playerId?: string): IUseItemsResult => {
     }
   }
 
-  return { items, loading, error, busy, actionError, equip, unequip }
+  const drop = async (item: IInventoryItem) => {
+    setBusy(true)
+    setActionError(null)
+    try {
+      await dropItem({ itemId: item.id, playerId })
+      await reload()
+    } catch (err: unknown) {
+      setActionError(
+        err instanceof Error ? err.message : "Не удалось выбросить предмет.",
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return {
+    items,
+    loading,
+    error,
+    busy,
+    actionError,
+    clearActionError,
+    equip,
+    unequip,
+    drop,
+  }
 }

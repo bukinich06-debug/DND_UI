@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react"
 import type { CategoryFilter, IInventoryItem } from "@/components/shared/types"
 
+const matchesFilter = (
+  item: IInventoryItem,
+  category: CategoryFilter,
+  search: string,
+) => {
+  const matchCat = category === "all" || item.category === category
+  const matchSearch = item.name.toLowerCase().includes(search.toLowerCase())
+  return matchCat && matchSearch
+}
+
 export const useInventoryFilter = (items: IInventoryItem[]) => {
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState<CategoryFilter>("all")
@@ -10,18 +20,14 @@ export const useInventoryFilter = (items: IInventoryItem[]) => {
     setSelected((prev) => {
       if (prev) {
         const next = items.find((item) => item.id === prev.id)
-        if (next) return next
+        if (next && matchesFilter(next, category, search)) return next
+        return null
       }
-      return items[0] ?? null
+      return items.find((item) => matchesFilter(item, category, search)) ?? null
     })
-  }, [items])
+  }, [items, search, category])
 
-  const filtered = items.filter((item) => {
-    const matchCat = category === "all" || item.category === category
-    const matchSearch = item.name.toLowerCase().includes(search.toLowerCase())
-    return matchCat && matchSearch
-  })
-
+  const filtered = items.filter((item) => matchesFilter(item, category, search))
   const totalWeight = items.reduce((sum, i) => sum + i.weight * i.qty, 0)
 
   return {

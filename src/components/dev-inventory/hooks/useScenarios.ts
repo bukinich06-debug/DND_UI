@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react"
 import { getScenarios } from "../api/getScenarios"
-import type { IInventoryScenario } from "../types"
+import type { ICatalogEntry, IInventoryScenario } from "../types"
 
 interface IUseScenariosResult {
   scenarios: IInventoryScenario[]
+  catalog: ICatalogEntry[]
   selected: IInventoryScenario | null
   selectedId: string
   setSelectedId: (id: string) => void
@@ -15,6 +16,7 @@ interface IUseScenariosResult {
 
 export const useScenarios = (): IUseScenariosResult => {
   const [scenarios, setScenarios] = useState<IInventoryScenario[]>([])
+  const [catalog, setCatalog] = useState<ICatalogEntry[]>([])
   const [selectedId, setSelectedId] = useState("")
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -25,13 +27,15 @@ export const useScenarios = (): IUseScenariosResult => {
     setError(null)
 
     getScenarios({ signal: controller.signal })
-      .then((list) => {
-        setScenarios(list)
-        setSelectedId((id) => id || list[0]?.id || "")
+      .then((data) => {
+        setScenarios(data.scenarios)
+        setCatalog(data.catalog)
+        setSelectedId((id) => id || data.scenarios[0]?.id || "")
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return
         setScenarios([])
+        setCatalog([])
         setError(
           err instanceof Error
             ? err.message
@@ -48,5 +52,13 @@ export const useScenarios = (): IUseScenariosResult => {
   const selected =
     scenarios.find((scenario) => scenario.id === selectedId) || null
 
-  return { scenarios, selected, selectedId, setSelectedId, loading, error }
+  return {
+    scenarios,
+    catalog,
+    selected,
+    selectedId,
+    setSelectedId,
+    loading,
+    error,
+  }
 }

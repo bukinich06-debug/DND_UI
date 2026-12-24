@@ -1,4 +1,8 @@
-import type { IInventoryScenario } from "../types"
+import type {
+  ICatalogEntry,
+  IInventoryScenario,
+  IScenariosResponse,
+} from "../types"
 import { getDevInventoryApiEnv, readApiError } from "./env"
 
 interface IGetScenariosParams {
@@ -17,9 +21,28 @@ const isScenario = (value: unknown): value is IInventoryScenario => {
   )
 }
 
+const parseCatalog = (value: unknown): ICatalogEntry[] => {
+  if (!Array.isArray(value)) return []
+  const entries: ICatalogEntry[] = []
+  for (const row of value) {
+    if (typeof row === "string" && row.trim()) {
+      entries.push({ key: row.trim() })
+      continue
+    }
+    if (!row || typeof row !== "object" || Array.isArray(row)) continue
+    const item = row as Record<string, unknown>
+    if (typeof item.key !== "string" || !item.key.trim()) continue
+    entries.push({
+      key: item.key.trim(),
+      name: typeof item.name === "string" ? item.name : undefined,
+    })
+  }
+  return entries
+}
+
 export const getScenarios = async ({
   signal,
-}: IGetScenariosParams = {}): Promise<IInventoryScenario[]> => {
+}: IGetScenariosParams = {}): Promise<IScenariosResponse> => {
   const { baseUrl } = getDevInventoryApiEnv()
   const url = new URL("/api/test/inventory/scenarios", baseUrl)
   const res = await fetch(url, { signal })
@@ -32,9 +55,13 @@ export const getScenarios = async ({
   if (!data || typeof data !== "object" || Array.isArray(data))
     throw new Error("Некорректный ответ списка сценариев.")
 
-  const scenarios = (data as { scenarios?: unknown }).scenarios
+  const body = data as { scenarios?: unknown; catalog?: unknown }
+  const scenarios = body.scenarios
   if (!Array.isArray(scenarios) || !scenarios.every(isScenario))
     throw new Error("Некорректный ответ списка сценариев.")
 
-  return scenarios
+  return {
+    scenarios,
+    catalog: parseCatalog(body.catalog),
+  }
 }
