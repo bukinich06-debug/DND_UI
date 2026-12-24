@@ -1,5 +1,4 @@
 import type { IApiShopData, IShopData } from "../types"
-import { formatPrice } from "../helpers/formatPrice"
 import { getShopApiEnv } from "./env"
 
 interface IGetShopParams {
@@ -35,7 +34,6 @@ export const getShop = async ({
       const properties = item.properties?.map((p) => p.text).filter(Boolean) ?? null
       return {
         ...item,
-        priceFormatted: formatPrice(item.priceCp),
         properties: properties?.length ? properties : null,
       }
     }),

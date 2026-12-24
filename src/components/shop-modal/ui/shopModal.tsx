@@ -6,6 +6,7 @@ import { IconX } from "@/components/shared/icon"
 import { Purse } from "@/components/shared/purse"
 import { useTranslations } from "next-intl"
 import { useShop } from "../hooks/useShop"
+import { ShopCart } from "../cart"
 import { ShopItemList } from "../item-list"
 import { ShopItemDetail } from "../item-detail"
 import { SuccessToast } from "../success-toast"
@@ -29,24 +30,42 @@ export const ShopModal = ({
   onPurchaseAwaitingChange,
 }: IShopModalProps) => {
   const t = useTranslations("shop")
-  const { shop, loading, error, buying, buyError, buySuccess, cooldown, buy } =
-    useShop({
-      npcId,
-      playerId,
-      campaignId,
-      onPurchaseSuccess,
-      onPurchaseAwaitingChange,
-    })
+  const {
+    shop,
+    loading,
+    error,
+    buying,
+    buyError,
+    buySuccess,
+    cooldown,
+    cart,
+    addToCart,
+    removeFromCart,
+    clearCart,
+    buyCart,
+  } = useShop({
+    npcId,
+    playerId,
+    campaignId,
+    onPurchaseSuccess,
+    onPurchaseAwaitingChange,
+  })
   const [selected, setSelected] = useState<IShopItem | null>(null)
 
   useEffect(() => {
-    if (!shop || !selected) return
-    const stillAvailable = shop.items.some((item) => item.id === selected.id)
-    if (!stillAvailable) setSelected(null)
-  }, [shop, selected])
+    if (!shop) return
+    setSelected((prev) => {
+      if (!prev) return null
+      return shop.items.find((item) => item.id === prev.id) ?? null
+    })
+  }, [shop])
+
+  const cartQty = selected
+    ? (cart.find((line) => line.itemId === selected.id)?.quantity ?? 0)
+    : 0
 
   let listArea = (
-    <div className="flex flex-1 overflow-hidden">
+    <div className="flex min-h-0 flex-1 overflow-hidden">
       {shop && (
         <>
           <ShopItemList
@@ -55,15 +74,14 @@ export const ShopModal = ({
             onSelect={setSelected}
             empty={t("empty")}
             playerCoinsCp={shop.playerCoinsCp}
+            cart={cart}
           />
           {selected && (
             <ShopItemDetail
               item={selected}
-              playerCoinsCp={shop.playerCoinsCp}
-              buying={buying}
-              buyError={buyError}
-              cooldown={cooldown}
-              onBuy={buy}
+              cartQty={cartQty}
+              onAddToCart={addToCart}
+              onRemoveFromCart={removeFromCart}
             />
           )}
         </>
@@ -92,7 +110,7 @@ export const ShopModal = ({
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="flex h-[620px] w-full max-w-[860px] flex-col overflow-hidden border border-border-light bg-panel shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
+      <div className="relative flex h-[620px] w-full max-w-[860px] flex-col overflow-hidden border border-border-light bg-panel shadow-[0_24px_80px_rgba(0,0,0,0.8)]">
         <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4">
           <div>
             <h2 className="m-0 font-sans text-[22px] font-bold uppercase text-foreground">
@@ -131,7 +149,21 @@ export const ShopModal = ({
 
         {listArea}
 
-        {buySuccess && <SuccessToast itemName={buySuccess.itemName} />}
+        {shop && !loading && !error && (
+          <ShopCart
+            cart={cart}
+            items={shop.items}
+            playerCoinsCp={shop.playerCoinsCp}
+            buying={buying}
+            buyError={buyError}
+            cooldown={cooldown}
+            onRemove={removeFromCart}
+            onClear={clearCart}
+            onBuyAll={buyCart}
+          />
+        )}
+
+        {buySuccess && <SuccessToast success={buySuccess} />}
       </div>
     </div>
   )

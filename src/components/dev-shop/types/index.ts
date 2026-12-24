@@ -15,3 +15,8 @@ export interface IShopSession {
   playerId: string
   npcId: string
 }
+
+/** Stable fixture IDs from DND_AI test shop (ensureTestFixture). */
+export const TEST_SHOP_CAMPAIGN_ID = "cmtestcampaignshop0001"
+export const TEST_SHOP_PLAYER_ID = "cmtestplayershop00001"
+export const TEST_SHOP_NPC_ID = "cmtestnpcshop00000001"

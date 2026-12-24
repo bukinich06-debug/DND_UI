@@ -96,7 +96,7 @@ export interface IInventoryItem {
   equipped?: boolean
   equipSlot?: EquipSlot
   isTwoHanded?: boolean
-  value?: string
+  valueCp?: number | null
   properties?: Array<string | IItemProperty>
 }
 

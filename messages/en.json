@@ -144,7 +144,8 @@
     "gp": "gp",
     "ep": "ep",
     "sp": "sp",
-    "cp": "cp"
+    "cp": "cp",
+    "free": "Free"
   },
   "sidebar": {
     "situation": "Situation",
@@ -234,6 +235,18 @@
     "buy": "Buy",
     "bought": "Bought",
     "boughtItem": "Bought: {name}",
+    "boughtCount": "Items bought: {count}",
+    "free": "Free",
+    "addToCart": "Add to cart",
+    "removeFromCart": "Remove from cart",
+    "inCart": "In cart",
+    "inCartQty": "In cart: {count}",
+    "cart": "Cart",
+    "cartEmpty": "Cart is empty.",
+    "cartCount": "{count, plural, one {# item} other {# items}}",
+    "cartTotal": "Total",
+    "clearCart": "Clear",
+    "buyAll": "Buy all",
     "properties": "Properties",
     "weight": "Weight",
     "weightUnit": "lbs",

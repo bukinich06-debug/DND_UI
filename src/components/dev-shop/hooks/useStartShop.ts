@@ -2,7 +2,12 @@
 
 import { useState } from "react"
 import { startShop } from "../api/startShop"
-import type { IShopSession } from "../types"
+import {
+  TEST_SHOP_CAMPAIGN_ID,
+  TEST_SHOP_NPC_ID,
+  TEST_SHOP_PLAYER_ID,
+  type IShopSession,
+} from "../types"
 
 type ModalKind = "shop" | "inventory" | null
 
@@ -41,19 +46,31 @@ export const useStartShop = (): IUseStartShopResult => {
 
   const openCurrentShop = () => {
     setError(null)
-    if (!session) {
-      setError("Сначала примените пресет, чтобы открыть текущий магазин.")
+    if (session) {
+      setModal("shop")
       return
     }
+    setSession({
+      scenarioId: "current",
+      campaignId: TEST_SHOP_CAMPAIGN_ID,
+      playerId: TEST_SHOP_PLAYER_ID,
+      npcId: TEST_SHOP_NPC_ID,
+    })
     setModal("shop")
   }
 
   const openInventory = () => {
     setError(null)
-    if (!session) {
-      setError("Сначала примените пресет, чтобы открыть инвентарь игрока.")
+    if (session) {
+      setModal("inventory")
       return
     }
+    setSession({
+      scenarioId: "current",
+      campaignId: TEST_SHOP_CAMPAIGN_ID,
+      playerId: TEST_SHOP_PLAYER_ID,
+      npcId: TEST_SHOP_NPC_ID,
+    })
     setModal("inventory")
   }
 

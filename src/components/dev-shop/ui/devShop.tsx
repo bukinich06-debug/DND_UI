@@ -91,7 +91,7 @@ export const DevShop = () => {
           <button
             type="button"
             onClick={openCurrentShop}
-            disabled={starting || !session}
+            disabled={starting}
             className="w-fit cursor-pointer border border-border-light bg-panel-alt px-4 py-2 font-sans text-sm text-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("openCurrent")}
@@ -99,7 +99,7 @@ export const DevShop = () => {
           <button
             type="button"
             onClick={openInventory}
-            disabled={starting || !session}
+            disabled={starting}
             className="w-fit cursor-pointer border border-border-light bg-panel-alt px-4 py-2 font-sans text-sm text-foreground disabled:cursor-not-allowed disabled:opacity-50"
           >
             {t("openInventory")}

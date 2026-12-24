@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl"
-import type { IShopItem } from "../../types"
+import { formatCoinsCp } from "@/components/shared/format-coins"
+import type { ICartLine, IShopItem } from "../../types"
 import { getKindLabel } from "../../helpers/getKindLabel"
 
 interface IShopItemListProps {
@@ -8,6 +9,7 @@ interface IShopItemListProps {
   onSelect: (item: IShopItem) => void
   empty: string
   playerCoinsCp: number
+  cart: ICartLine[]
 }
 
 export const ShopItemList = ({
@@ -16,13 +18,22 @@ export const ShopItemList = ({
   onSelect,
   empty,
   playerCoinsCp,
+  cart,
 }: IShopItemListProps) => {
   const t = useTranslations("shop")
+  const tCoins = useTranslations("coins")
+  const priceLabels = {
+    gp: tCoins("gp"),
+    sp: tCoins("sp"),
+    cp: tCoins("cp"),
+    free: t("free"),
+  }
 
   return (
-    <div className="scrollable flex-1 overflow-y-auto border-r border-border">
+    <div className="scrollable min-h-0 flex-1 overflow-y-auto border-r border-border">
       {items.map((item) => {
         const canAfford = item.priceCp <= playerCoinsCp
+        const inCart = cart.some((line) => line.itemId === item.id)
         return (
           <button
             key={item.id}
@@ -47,6 +58,11 @@ export const ShopItemList = ({
                 {item.isMagical && (
                   <span className="text-xs text-accent">★</span>
                 )}
+                {inCart && (
+                  <span className="border border-accent/40 px-1.5 py-px text-[10px] uppercase tracking-wide text-accent">
+                    {t("inCart")}
+                  </span>
+                )}
               </div>
               <div className="flex items-center gap-2">
                 <span className="font-sans text-[13px] text-muted">
@@ -56,7 +72,7 @@ export const ShopItemList = ({
                 <span
                   className={`font-mono text-[13px] ${canAfford ? "text-foreground-dim" : "text-combat"}`}
                 >
-                  {item.priceFormatted}
+                  {formatCoinsCp(item.priceCp, priceLabels)}
                 </span>
               </div>
             </div>

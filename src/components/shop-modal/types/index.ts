@@ -34,12 +34,20 @@ export interface IShopItem {
   description: string
   quantity: number
   priceCp: number
-  priceFormatted: string
   rarity: string | null
   isMagical: boolean
   properties: string[] | null
   weight: number | null
 }
+
+export interface ICartLine {
+  itemId: string
+  quantity: number
+}
+
+export type BuySuccess =
+  | { kind: "item"; itemName: string }
+  | { kind: "count"; count: number }
 
 export interface IShopData {
   npcId: string
