@@ -67,7 +67,7 @@ export const DevShop = () => {
         {selected && (
           <div className="flex flex-col gap-1 text-sm text-foreground">
             <p className="m-0">
-              {t("itemsCount", { count: selected.itemsCount })}
+              {t("itemsCount", { count: selected.itemsCount ?? 0 })}
             </p>
             <p className="m-0">
               {t("coinsCp", { coinsCp: selected.coinsCp })}
