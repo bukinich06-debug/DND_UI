@@ -9,8 +9,15 @@ const parseScenario = (value: unknown): IShopScenario | null => {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null
   const item = value as Record<string, unknown>
   if (typeof item.id !== "string" || typeof item.name !== "string") return null
-  if (typeof item.coinsCp !== "number" || typeof item.itemsCount !== "number")
-    return null
+
+  const coinsCp =
+    typeof item.playerCoinsCp === "number"
+      ? item.playerCoinsCp
+      : typeof item.coinsCp === "number"
+        ? item.coinsCp
+        : null
+  if (coinsCp === null) return null
+
   if (
     item.description !== null &&
     item.description !== undefined &&
@@ -18,13 +25,45 @@ const parseScenario = (value: unknown): IShopScenario | null => {
   )
     return null
 
+  if (
+    item.specialtyName !== null &&
+    item.specialtyName !== undefined &&
+    typeof item.specialtyName !== "string"
+  )
+    return null
+
+  if (
+    item.specialtyKey !== null &&
+    item.specialtyKey !== undefined &&
+    typeof item.specialtyKey !== "string"
+  )
+    return null
+
+  if (
+    item.emptyStock !== null &&
+    item.emptyStock !== undefined &&
+    typeof item.emptyStock !== "boolean"
+  )
+    return null
+
+  if (
+    item.itemsCount !== null &&
+    item.itemsCount !== undefined &&
+    typeof item.itemsCount !== "number"
+  )
+    return null
+
   return {
     id: item.id,
     name: item.name,
-    description:
-      typeof item.description === "string" ? item.description : "",
-    coinsCp: item.coinsCp,
-    itemsCount: item.itemsCount,
+    description: typeof item.description === "string" ? item.description : "",
+    coinsCp,
+    specialtyName:
+      typeof item.specialtyName === "string" ? item.specialtyName : undefined,
+    specialtyKey:
+      typeof item.specialtyKey === "string" ? item.specialtyKey : undefined,
+    emptyStock: typeof item.emptyStock === "boolean" ? item.emptyStock : undefined,
+    itemsCount: typeof item.itemsCount === "number" ? item.itemsCount : undefined,
   }
 }
 

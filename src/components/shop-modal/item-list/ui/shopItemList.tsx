@@ -1,4 +1,6 @@
+import { useTranslations } from "next-intl"
 import type { IShopItem } from "../../types"
+import { getKindLabel } from "../../helpers/getKindLabel"
 
 interface IShopItemListProps {
   items: IShopItem[]
@@ -15,6 +17,8 @@ export const ShopItemList = ({
   empty,
   playerCoinsCp,
 }: IShopItemListProps) => {
+  const t = useTranslations("shop")
+
   return (
     <div className="scrollable flex-1 overflow-y-auto border-r border-border">
       {items.map((item) => {
@@ -46,7 +50,7 @@ export const ShopItemList = ({
               </div>
               <div className="flex items-center gap-2">
                 <span className="font-sans text-[13px] text-muted">
-                  {item.kind}
+                  {getKindLabel(t, item.kind)}
                 </span>
                 <span className="text-border-light">·</span>
                 <span

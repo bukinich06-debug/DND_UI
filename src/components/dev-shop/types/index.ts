@@ -3,7 +3,10 @@ export interface IShopScenario {
   name: string
   description: string
   coinsCp: number
-  itemsCount: number
+  specialtyName?: string
+  specialtyKey?: string
+  emptyStock?: boolean
+  itemsCount?: number
 }
 
 export interface IShopSession {

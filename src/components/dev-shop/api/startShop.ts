@@ -15,7 +15,7 @@ export const startShop = async ({
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ scenarioId }),
+    body: JSON.stringify({ scenario: scenarioId }),
     signal,
   })
   if (!res.ok)

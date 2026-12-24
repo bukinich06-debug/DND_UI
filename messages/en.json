@@ -236,7 +236,20 @@
     "boughtItem": "Bought: {name}",
     "properties": "Properties",
     "weight": "Weight",
-    "weightUnit": "lbs"
+    "weightUnit": "lbs",
+    "kinds": {
+      "weapon": "Weapon",
+      "armor": "Armor",
+      "shield": "Shield",
+      "tool": "Tool",
+      "gear": "Gear",
+      "consumable": "Consumable",
+      "treasure": "Treasure",
+      "key": "Key",
+      "junk": "Junk",
+      "quest": "Quest",
+      "other": "Other"
+    }
   },
   "combat": {
     "title": "Combat Mode",

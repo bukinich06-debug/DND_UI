@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 import type { IShopItem } from "../../types"
+import { getKindLabel } from "../../helpers/getKindLabel"
 import { ActionBtn } from "@/components/shared/action-btn"
 
 interface IShopItemDetailProps {
@@ -38,7 +39,7 @@ export const ShopItemDetail = ({
         </h3>
       </div>
       <div className="mb-3.5 font-sans text-xs text-muted">
-        {item.kind}
+        {getKindLabel(t, item.kind)}
         {item.rarity && item.rarity !== "common" && (
           <span className="ml-2 text-accent">{item.rarity}</span>
         )}

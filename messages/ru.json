@@ -236,7 +236,20 @@
     "boughtItem": "Куплено: {name}",
     "properties": "Свойства",
     "weight": "Вес",
-    "weightUnit": "фнт"
+    "weightUnit": "фнт",
+    "kinds": {
+      "weapon": "Оружие",
+      "armor": "Доспех",
+      "shield": "Щит",
+      "tool": "Инструмент",
+      "gear": "Снаряжение",
+      "consumable": "Расходник",
+      "treasure": "Сокровище",
+      "key": "Ключ",
+      "junk": "Хлам",
+      "quest": "Квест",
+      "other": "Прочее"
+    }
   },
   "combat": {
     "title": "Боевой режим",
