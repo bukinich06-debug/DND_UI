@@ -155,9 +155,12 @@ export const StateTab = ({ state, loading }: IStateTabProps) => {
               </p>
               <div className="font-mono text-[11px] text-muted">
                 {row.importance !== null && (
-                  <span className="mr-2">
-                    {t("importance")}: {row.importance}
-                  </span>
+                  <>
+                    <span>
+                      {t("importance")}: {row.importance}
+                    </span>
+                    <span> · </span>
+                  </>
                 )}
                 <span>{new Date(row.createdAt).toLocaleString("ru-RU")}</span>
               </div>
