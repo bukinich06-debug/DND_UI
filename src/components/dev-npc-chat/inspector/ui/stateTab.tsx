@@ -2,6 +2,8 @@
 
 import { useTranslations } from "next-intl"
 import { relationColor, visibilityColor } from "../../helpers/badgeColor"
+import { formatCoinsLine } from "../../helpers/formatCoinsLine"
+import { skillLabel } from "../../helpers/skillLabel"
 import type { INpcChatTestState } from "../../types"
 
 interface IStateTabProps {
@@ -11,6 +13,7 @@ interface IStateTabProps {
 
 export const StateTab = ({ state, loading }: IStateTabProps) => {
   const t = useTranslations("devNpcChat")
+  const tCoins = useTranslations("coins")
 
   if (loading)
     return <p className="m-0 text-sm text-muted">{t("stateLoading")}</p>
@@ -26,6 +29,14 @@ export const StateTab = ({ state, loading }: IStateTabProps) => {
       : typeof state.relation?.note === "string"
         ? String(state.relation.note)
         : null
+
+  const coinLabels = {
+    pp: tCoins("pp"),
+    gp: tCoins("gp"),
+    ep: tCoins("ep"),
+    sp: tCoins("sp"),
+    cp: tCoins("cp"),
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -50,6 +61,24 @@ export const StateTab = ({ state, loading }: IStateTabProps) => {
             {state.npc.appearance}
           </p>
         )}
+      </section>
+
+      <section>
+        <h3 className="m-0 mb-2 font-sans text-[12px] font-semibold uppercase tracking-wide text-muted">
+          {t("coinsBlock")}
+        </h3>
+        <p className="m-0 mb-1 font-mono text-[13px] text-foreground">
+          <span className="text-muted">{t("playerCoins")}:</span>{" "}
+          {state.player.coins
+            ? formatCoinsLine(state.player.coins, coinLabels)
+            : "—"}
+        </p>
+        <p className="m-0 font-mono text-[13px] text-foreground">
+          <span className="text-muted">{t("npcCoins")}:</span>{" "}
+          {state.npc.coins
+            ? formatCoinsLine(state.npc.coins, coinLabels)
+            : "—"}
+        </p>
       </section>
 
       <section>
@@ -98,7 +127,7 @@ export const StateTab = ({ state, loading }: IStateTabProps) => {
                 </span>
                 {row.skill && (
                   <span className="font-mono text-[11px] text-muted">
-                    {row.skill}
+                    {skillLabel(row.skill)}
                     {row.dc !== null ? ` DC ${row.dc}` : ""}
                   </span>
                 )}

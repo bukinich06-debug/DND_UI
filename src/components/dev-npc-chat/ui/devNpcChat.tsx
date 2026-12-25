@@ -3,7 +3,6 @@
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { ChatPanel } from "../chat-panel"
-import { relationColor } from "../helpers/badgeColor"
 import { useDbSelects } from "../hooks/useDbSelects"
 import { useHooksPoll } from "../hooks/useHooksPoll"
 import { useNpcChatSession } from "../hooks/useNpcChatSession"
@@ -63,17 +62,17 @@ export const DevNpcChat = () => {
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background font-sans">
-      <div className="shrink-0 border-b border-border px-4 py-4 md:px-6">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="m-0 font-sans text-[20px] font-bold uppercase text-foreground">
+      <div className="shrink-0 border-b border-border px-4 py-2.5 md:px-6">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h1 className="m-0 font-sans text-[16px] font-bold uppercase text-foreground">
               {t("title")}
             </h1>
             <div className="flex overflow-hidden border border-border">
               <button
                 type="button"
                 onClick={() => setMode("presets")}
-                className={`cursor-pointer border-none px-3 py-1.5 font-sans text-[13px] ${
+                className={`cursor-pointer border-none px-2.5 py-1 font-sans text-[12px] ${
                   mode === "presets"
                     ? "bg-accent text-background"
                     : "bg-panel text-foreground"
@@ -84,7 +83,7 @@ export const DevNpcChat = () => {
               <button
                 type="button"
                 onClick={() => setMode("db")}
-                className={`cursor-pointer border-none px-3 py-1.5 font-sans text-[13px] ${
+                className={`cursor-pointer border-none px-2.5 py-1 font-sans text-[12px] ${
                   mode === "db"
                     ? "bg-accent text-background"
                     : "bg-panel text-foreground"
@@ -96,54 +95,40 @@ export const DevNpcChat = () => {
           </div>
 
           {mode === "presets" && (
-            <div className="flex flex-col gap-3">
-              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {presets.presets.map((preset) => {
                   const active = preset.id === presets.selectedId
+                  const tip = [
+                    preset.description,
+                    `${preset.npcName} · ${preset.npcRole}`,
+                    t("relationStart", { score: preset.initialRelation }),
+                  ]
+                    .filter(Boolean)
+                    .join(" — ")
                   return (
                     <button
                       key={preset.id}
                       type="button"
+                      title={tip}
                       onClick={() => presets.setSelectedId(preset.id)}
                       disabled={busy}
-                      className={`cursor-pointer border p-3 text-left disabled:cursor-not-allowed disabled:opacity-50 ${
+                      className={`max-w-full cursor-pointer truncate border px-2.5 py-1 font-sans text-[12px] disabled:cursor-not-allowed disabled:opacity-50 ${
                         active
-                          ? "border-accent bg-panel-alt"
-                          : "border-border bg-panel hover:border-border-light"
+                          ? "border-accent bg-panel-alt text-foreground"
+                          : "border-border bg-panel text-foreground-dim hover:border-border-light"
                       }`}
                     >
-                      <div className="mb-1 font-sans text-sm font-semibold text-foreground">
-                        {preset.title}
-                      </div>
-                      <div className="mb-2 font-sans text-[12px] text-muted">
-                        {preset.npcName} · {preset.npcRole}
-                      </div>
-                      <span
-                        className={`inline-block border px-1.5 py-0.5 font-mono text-[11px] ${relationColor(null, preset.initialRelation)}`}
-                      >
-                        {t("relationStart", { score: preset.initialRelation })}
-                      </span>
+                      {preset.title}
                     </button>
                   )
                 })}
-              </div>
 
-              {presets.selected?.description && (
-                <p className="m-0 text-[14px] leading-relaxed text-narration">
-                  {presets.selected.description}
-                </p>
-              )}
-
-              {presets.presets.length === 0 && !presets.error && (
-                <p className="m-0 text-sm text-muted">{t("emptyPresets")}</p>
-              )}
-
-              <div className="flex flex-wrap gap-2">
                 <button
                   type="button"
                   onClick={() => void chat.reset()}
                   disabled={!presets.selectedId || busy}
-                  className="cursor-pointer border border-accent bg-accent px-4 py-2 font-sans text-sm font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer border border-accent bg-accent px-2.5 py-1 font-sans text-[12px] font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {chat.resetting ? t("resetting") : t("resetScenario")}
                 </button>
@@ -151,21 +136,31 @@ export const DevNpcChat = () => {
                   type="button"
                   onClick={chat.clearChat}
                   disabled={busy}
-                  className="cursor-pointer border border-border-light bg-panel-alt px-4 py-2 font-sans text-sm text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer border border-border-light bg-panel-alt px-2.5 py-1 font-sans text-[12px] text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t("clearChat")}
                 </button>
               </div>
+
+              {presets.selected?.description && (
+                <p className="m-0 truncate text-[12px] text-muted" title={presets.selected.description}>
+                  {presets.selected.description}
+                </p>
+              )}
+
+              {presets.presets.length === 0 && !presets.error && (
+                <p className="m-0 text-sm text-muted">{t("emptyPresets")}</p>
+              )}
             </div>
           )}
 
           {mode === "db" && (
-            <div className="flex flex-col gap-3">
-              <div className="grid gap-3 md:grid-cols-3">
-                <label className="flex flex-col gap-1 text-[13px] text-muted">
+            <div className="flex flex-col gap-2">
+              <div className="grid gap-2 md:grid-cols-3">
+                <label className="flex flex-col gap-0.5 text-[12px] text-muted">
                   {t("campaign")}
                   <select
-                    className="border border-border bg-panel px-3 py-2 text-sm text-foreground"
+                    className="border border-border bg-panel px-2 py-1.5 text-[13px] text-foreground"
                     value={db.campaignId}
                     onChange={(e) => db.setCampaignId(e.target.value)}
                     disabled={busy || db.campaigns.length === 0}
@@ -180,10 +175,10 @@ export const DevNpcChat = () => {
                     ))}
                   </select>
                 </label>
-                <label className="flex flex-col gap-1 text-[13px] text-muted">
+                <label className="flex flex-col gap-0.5 text-[12px] text-muted">
                   {t("player")}
                   <select
-                    className="border border-border bg-panel px-3 py-2 text-sm text-foreground"
+                    className="border border-border bg-panel px-2 py-1.5 text-[13px] text-foreground"
                     value={db.playerId}
                     onChange={(e) => db.setPlayerId(e.target.value)}
                     disabled={busy || !db.campaignId || db.players.length === 0}
@@ -198,10 +193,10 @@ export const DevNpcChat = () => {
                     ))}
                   </select>
                 </label>
-                <label className="flex flex-col gap-1 text-[13px] text-muted">
+                <label className="flex flex-col gap-0.5 text-[12px] text-muted">
                   {t("npc")}
                   <select
-                    className="border border-border bg-panel px-3 py-2 text-sm text-foreground"
+                    className="border border-border bg-panel px-2 py-1.5 text-[13px] text-foreground"
                     value={db.npcId}
                     onChange={(e) => db.setNpcId(e.target.value)}
                     disabled={busy || !db.campaignId || db.npcs.length === 0}
@@ -224,7 +219,7 @@ export const DevNpcChat = () => {
                   disabled={
                     busy || !db.campaignId || !db.playerId || !db.npcId
                   }
-                  className="cursor-pointer border border-accent bg-accent px-4 py-2 font-sans text-sm font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer border border-accent bg-accent px-2.5 py-1 font-sans text-[12px] font-semibold text-background disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t("applyDb")}
                 </button>
@@ -232,7 +227,7 @@ export const DevNpcChat = () => {
                   type="button"
                   onClick={chat.clearChat}
                   disabled={busy}
-                  className="cursor-pointer border border-border-light bg-panel-alt px-4 py-2 font-sans text-sm text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                  className="cursor-pointer border border-border-light bg-panel-alt px-2.5 py-1 font-sans text-[12px] text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {t("clearChat")}
                 </button>
