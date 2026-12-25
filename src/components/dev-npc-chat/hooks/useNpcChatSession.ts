@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { postChat } from "../api/postChat"
 import { resetScenario } from "../api/resetScenario"
+import { buildAssistantContent } from "../helpers/buildAssistantContent"
 import type {
   ICheckOutcome,
   ILogItem,
@@ -132,10 +133,9 @@ export const useNpcChatSession = ({
     }
 
     setPendingCheck(null)
-    const assistantContent = reply.say || reply.do || ""
     const withAssistant = [
       ...nextMessages,
-      { role: "assistant" as const, content: assistantContent || "…" },
+      { role: "assistant" as const, content: buildAssistantContent(reply) },
     ]
     setMessages(withAssistant)
     setLog((prev) => [
