@@ -16,13 +16,14 @@ export const useWeaponTargets = ({
   combatants,
   playerId,
 }: IUseWeaponTargetsParams): ICombatant[] => {
-  const rangeProperty = weapon.properties.find((p) => p.type === "range")
-
-  const maxRange = rangeProperty?.normal ?? 5
+  const maxRange = getWeaponRange(weapon)
 
   if (isCombatDebug()) {
     console.log("[useWeaponTargets]", weapon.name)
-    console.log("  rangeProperty:", rangeProperty)
+    console.log(
+      "  rangeProperty:",
+      weapon.properties.find((p) => p.type === "range"),
+    )
     console.log("  maxRange:", maxRange)
     console.log(
       "  combatants distances:",
@@ -48,4 +49,33 @@ export const useWeaponTargets = ({
   }
 
   return targets
+}
+
+export const getWeaponRange = (weapon: IWeaponSlot): number => {
+  const rangeProperty = weapon.properties.find((p) => p.type === "range")
+  return rangeProperty?.normal ?? 5
+}
+
+// Дистанция до ближайшего живого врага, если он есть и дальше дальности оружия.
+export const nearestOutOfReachFeet = ({
+  weapon,
+  combatants,
+  playerId,
+}: IUseWeaponTargetsParams): number | null => {
+  const maxRange = getWeaponRange(weapon)
+  const distances = combatants
+    .filter(
+      (c) =>
+        c.id !== playerId &&
+        c.type === "monster" &&
+        c.feetFromPlayer !== undefined &&
+        c.hp > 0 &&
+        !c.isOut,
+    )
+    .map((c) => c.feetFromPlayer)
+
+  if (distances.length === 0) return null
+  const nearest = Math.min(...distances)
+  if (nearest <= maxRange) return null
+  return nearest
 }

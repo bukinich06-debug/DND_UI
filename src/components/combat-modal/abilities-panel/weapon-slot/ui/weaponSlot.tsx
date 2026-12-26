@@ -4,7 +4,10 @@ import { useState } from "react"
 import { useTranslations } from "next-intl"
 import type { ICombatant, IWeaponSlot } from "../../../types"
 import type { IPlayer } from "@/components/character-panel/types"
-import { useWeaponTargets } from "../../../hooks/useWeaponTargets"
+import {
+  nearestOutOfReachFeet,
+  useWeaponTargets,
+} from "../../../hooks/useWeaponTargets"
 import { getAttackBonus } from "../../../helpers/getAttackBonus"
 import { formatBonus, getDamageInfo } from "../../../helpers/formatWeaponStats"
 
@@ -37,6 +40,11 @@ export const WeaponSlot = ({
     combatants,
     playerId,
   })
+
+  const outOfReachFeet =
+    availableTargets.length === 0
+      ? nearestOutOfReachFeet({ weapon, combatants, playerId })
+      : null
 
   const handleAttack = () => {
     if (!selectedTargetId) return
@@ -76,7 +84,9 @@ export const WeaponSlot = ({
 
       {availableTargets.length === 0 && (
         <p className="m-0 mb-2 font-sans text-xs text-muted">
-          {t("noTargets")}
+          {outOfReachFeet !== null
+            ? t("targetsOutOfReach", { feet: outOfReachFeet })
+            : t("noTargets")}
         </p>
       )}
 

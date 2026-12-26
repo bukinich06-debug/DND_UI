@@ -39,6 +39,16 @@ interface IParams {
 const placeId = (data: Awaited<ReturnType<typeof getPlayerPlace>>) =>
   data.location?.id ?? null
 
+// Мастер уже описал прибытие в этом же ходу, если успешно вызвал move_player.
+const turnMovedPlayer = (replies: ITurnReply[]) =>
+  replies.some(
+    (reply) =>
+      reply.agent === "master" &&
+      (reply.toolCalls ?? []).some(
+        (call) => call.name === "move_player" && call.ok,
+      ),
+  )
+
 const toCheckEntry = (id: string, check: IResolvedCheck): ICheckEntry => ({
   id,
   agent: "check",
@@ -94,14 +104,14 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
     return () => controller.abort()
   }, [])
 
-  const syncPlace = async () => {
+  const syncPlace = async (replies: ITurnReply[]) => {
     try {
       const data = await getPlayerPlace()
       const nextId = placeId(data)
       if (nextId !== locationIdRef.current) {
         locationIdRef.current = nextId
         onLocationChanged()
-        await requestAndAddLocationLook()
+        if (!turnMovedPlayer(replies)) await requestAndAddLocationLook()
       }
     } catch {
       /* ход уже показан — ошибка места не валит UI */
@@ -173,7 +183,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
       setMessages(appendAssistant(next, result.replies))
       applyReplies(result, next)
       await refreshPurse()
-      await syncPlace()
+      await syncPlace(result.replies)
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Не удалось выполнить ход.")
       throw err
@@ -209,7 +219,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
       setMessages((prev) => appendAssistant(prev, result.replies))
       applyReplies(result, current.messages)
       await refreshPurse()
-      await syncPlace()
+      await syncPlace(result.replies)
     } catch (err: unknown) {
       setError(
         err instanceof Error ? err.message : "Не удалось выполнить проверку.",

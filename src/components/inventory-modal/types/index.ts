@@ -10,5 +10,6 @@ export interface IApiItem {
   valueCp: number | null
   quantity: number
   properties: IItemProp[] | null
+  catalogKey?: string | null
   equipSlot: EquipSlot | null
 }
