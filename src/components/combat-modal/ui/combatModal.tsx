@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useRef } from "react"
+import { useState, useCallback, useEffect, useRef } from "react"
 import { useTranslations } from "next-intl"
 import { useEncounter } from "../hooks/useEncounter"
 import { useAdvanceEncounter } from "../hooks/useAdvanceEncounter"
@@ -14,20 +14,22 @@ import { CombatOutcome } from "../combat-outcome"
 import { ActionRejectionModal } from "../action-rejection-modal"
 import { DiceOverlay, useCombatDice } from "../dice-overlay"
 import { getWeaponsFromInventory } from "../helpers/getWeaponsFromInventory"
-import { playerNaturals } from "../helpers/playerNaturals"
+import { isHealingPotion } from "../helpers/isHealingPotion"
+import { useCombatItems } from "@/components/app-layout/hooks/useCombatItems"
 import type { IInventoryItem } from "@/components/shared/types"
+import { playerNaturals } from "../helpers/playerNaturals"
 import type { IPlayer } from "@/components/character-panel/types"
 import type { ICombatOutcome, ICombatToolCall, IEncounter } from "../types"
 
 interface ICombatModalProps {
-  items: IInventoryItem[]
+  // Не используется: предметы боя загружает сам CombatModal и обновляет при старте боя.
+  items?: IInventoryItem[]
   playerId: string
   player: IPlayer | null
   campaignId?: string
 }
 
 export const CombatModal = ({
-  items,
   playerId,
   player,
   campaignId,
@@ -45,6 +47,34 @@ export const CombatModal = ({
     playerId,
     campaignId,
   })
+  const activeEncounterId = encounter?.active ? encounter.id : null
+  const { items } = useCombatItems({
+    playerId,
+    refreshKey: activeEncounterId,
+  })
+
+  // Новый бой, начавшийся во время игры, не открываем поверх журнала сразу:
+  // показываем баннер, пока игрок не нажмёт «Перейти в бой».
+  // Бой, который уже шёл при загрузке страницы, открывается сразу, как раньше.
+  const initialPollDoneRef = useRef(false)
+  const knownEncounterIdRef = useRef<string | null>(null)
+  const [openedEncounterId, setOpenedEncounterId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (loading) return
+    if (!initialPollDoneRef.current) {
+      initialPollDoneRef.current = true
+      knownEncounterIdRef.current = activeEncounterId
+      if (activeEncounterId) setOpenedEncounterId(activeEncounterId)
+      return
+    }
+    if (activeEncounterId === knownEncounterIdRef.current) return
+    knownEncounterIdRef.current = activeEncounterId
+    if (!activeEncounterId) setOpenedEncounterId(null)
+  }, [loading, activeEncounterId])
+
+  const combatPending =
+    Boolean(activeEncounterId) && openedEncounterId !== activeEncounterId
   const {
     advance,
     loading: advanceLoading,
@@ -263,12 +293,26 @@ export const CombatModal = ({
 
   if (!view.active) return null
 
+  if (combatPending) {
+    return (
+      <div className="fixed bottom-24 left-1/2 z-40 flex -translate-x-1/2 items-center gap-4 border border-accent bg-panel px-5 py-3 shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
+        <span className="font-sans text-sm font-semibold text-foreground">
+          {t("combatStarted")}
+        </span>
+        <button
+          type="button"
+          onClick={() => setOpenedEncounterId(activeEncounterId)}
+          className="cursor-pointer border border-accent bg-accent px-4 py-2 font-sans text-sm font-semibold text-background"
+        >
+          {t("openCombat")}
+        </button>
+      </div>
+    )
+  }
+
   const weapons = getWeaponsFromInventory(items)
 
-  const potions = items.filter(
-    (item) =>
-      item.kind === "consumable" && item.name.toLowerCase().includes("heal"),
-  )
+  const potions = items.filter(isHealingPotion)
   const potionCount = potions.reduce((sum, p) => sum + p.qty, 0)
 
   const playerCombatant =
