@@ -85,6 +85,7 @@
     "checkFailure": "Провал",
     "checkDc": "Сл {dc}",
     "checkRoll": "Бросить d20 ({skill} {bonus}, Сл {dc})",
+    "checkModifier": "Модификатор {bonus}",
     "form": {
       "npc": "Собеседник",
       "pickNpc": "Выберите NPC",

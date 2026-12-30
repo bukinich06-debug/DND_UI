@@ -85,6 +85,7 @@
     "checkFailure": "Failure",
     "checkDc": "DC {dc}",
     "checkRoll": "Roll d20 ({skill} {bonus}, DC {dc})",
+    "checkModifier": "Modifier {bonus}",
     "form": {
       "npc": "Addressee",
       "pickNpc": "Choose an NPC",

@@ -6,6 +6,7 @@ import { WorldModal } from "@/components/world-modal"
 import { AdventureHeader } from "../header"
 import { useTurn } from "../hooks/useTurn"
 import { AdventureLog } from "../log"
+import { CheckDice } from "../check-dice"
 import { Composer } from "../composer"
 
 interface IAdventureProps {
@@ -30,6 +31,7 @@ export const Adventure = ({
     entries,
     send,
     rollCheck,
+    checkDice,
     sending,
     locked,
     error,
@@ -78,6 +80,7 @@ export const Adventure = ({
         error={error}
         locationEpoch={locationEpoch}
       />
+      <CheckDice dice={checkDice} />
       {worldOpen && (
         <WorldModal
           onClose={() => setWorldOpen(false)}
