@@ -11,7 +11,6 @@ import { CombatModal } from "@/components/combat-modal"
 import { IconChevronLeft } from "@/components/shared/icon"
 import { PurseProvider } from "@/components/shared/purse"
 import { useShell } from "../hooks/useShell"
-import { useCombatItems } from "../hooks/useCombatItems"
 import { usePlayer } from "@/components/character-panel/hooks/usePlayer"
 
 export const AppLayout = () => {
@@ -28,7 +27,6 @@ export const AppLayout = () => {
     bumpLocation,
   } = useShell()
 
-  const { items, loading: itemsLoading } = useCombatItems()
   const player = usePlayer()
 
   const [addPurchaseNarration, setAddPurchaseNarration] = useState<
@@ -90,9 +88,7 @@ export const AppLayout = () => {
           />
         )}
 
-        {!itemsLoading && (
-          <CombatModal items={items} playerId={playerId} player={player} />
-        )}
+        <CombatModal playerId={playerId} player={player} />
       </div>
     </PurseProvider>
   )

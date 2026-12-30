@@ -97,6 +97,7 @@ export interface IInventoryItem {
   equipSlot?: EquipSlot
   isTwoHanded?: boolean
   valueCp?: number | null
+  catalogKey?: string | null
   properties?: Array<string | IItemProperty>
 }
 

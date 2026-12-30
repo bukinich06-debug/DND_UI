@@ -23,6 +23,7 @@ export const mapItem = (item: IApiItem): IInventoryItem => {
     equipSlot: item.equipSlot ?? undefined,
     isTwoHanded: item.properties?.some((p) => p.type === "twoHanded") ?? false,
     valueCp: item.valueCp ?? undefined,
+    catalogKey: item.catalogKey ?? undefined,
     // Keep full structured props (type/normal/long/dice/damageType). Never strip to text-only.
     properties: item.properties?.length ? item.properties : undefined,
   }
