@@ -21,7 +21,7 @@ export const getCampaign = async ({
   signal,
 }: { signal?: AbortSignal } = {}): Promise<ICampaignInfo | null> => {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL
-  const campaignId = process.env.NEXT_PUBLIC_CAMPAIGN_ID
+  const campaignId = process.env.NEXT_PUBLIC_COMPANY_ID || process.env.NEXT_PUBLIC_CAMPAIGN_ID
   if (!baseUrl || !campaignId) return null
 
   const url = new URL(`/api/campaigns/${encodeURIComponent(campaignId)}`, baseUrl)
