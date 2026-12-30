@@ -1,7 +1,11 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useRef } from "react"
 import type { IOpenShopSignal, ITurnReply } from "@/components/shared/types"
+import type {
+  ICampaignInfo,
+  IQuickTalkSignal,
+} from "@/components/shared/world-data"
 import { WorldModal } from "@/components/world-modal"
 import { AdventureHeader } from "../header"
 import { useTurn } from "../hooks/useTurn"
@@ -11,8 +15,15 @@ import { Composer } from "../composer"
 
 interface IAdventureProps {
   onLocationChanged: () => void
+  onWorldChanged: () => void
   locationEpoch: number
+  campaign: ICampaignInfo | null
+  quickTalkSignal: IQuickTalkSignal | null
+  onQuickTalk: (npcId: string, npcName: string) => void
+  onSelectedNpcChange: (npcId: string | null) => void
+  onOpenJournal: () => void
   onShopOpen?: (signal: IOpenShopSignal) => void
+  onSendReady?: (send: (text: string) => Promise<void>, locked: boolean) => void
   onAddPurchaseNarrationReady?: (
     callback: (replies: ITurnReply[]) => Promise<void>,
     beginAwaiting: () => void,
@@ -22,8 +33,15 @@ interface IAdventureProps {
 
 export const Adventure = ({
   onLocationChanged,
+  onWorldChanged,
   locationEpoch,
+  campaign,
+  quickTalkSignal,
+  onQuickTalk,
+  onSelectedNpcChange,
+  onOpenJournal,
   onShopOpen,
+  onSendReady,
   onAddPurchaseNarrationReady,
 }: IAdventureProps) => {
   const [worldOpen, setWorldOpen] = useState(false)
@@ -33,13 +51,21 @@ export const Adventure = ({
     rollCheck,
     checkDice,
     sending,
+    thinkingSpeaker,
     locked,
     error,
     requestLocationLook,
     addPurchaseNarration,
     beginAwaiting,
     endAwaiting,
-  } = useTurn({ onLocationChanged, onShopOpen })
+  } = useTurn({ onLocationChanged, onWorldChanged, onShopOpen })
+
+  const sendRef = useRef(send)
+  sendRef.current = send
+
+  useEffect(() => {
+    onSendReady?.((text: string) => sendRef.current(text), locked)
+  }, [onSendReady, locked])
 
   useEffect(() => {
     if (onAddPurchaseNarrationReady) {
@@ -59,6 +85,7 @@ export const Adventure = ({
   const handleLocationMoved = async () => {
     setWorldOpen(false)
     onLocationChanged()
+    onWorldChanged()
     await requestLocationLook()
   }
 
@@ -66,19 +93,27 @@ export const Adventure = ({
     <main className="flex min-w-0 flex-1 flex-col bg-background">
       <AdventureHeader
         onWorld={() => setWorldOpen(true)}
+        onJournal={onOpenJournal}
         locationEpoch={locationEpoch}
+        campaign={campaign}
       />
       <AdventureLog
         entries={entries}
         sending={sending}
+        thinkingSpeaker={thinkingSpeaker}
         onRoll={rollCheck}
         rolling={sending}
+        locationEpoch={locationEpoch}
+        onQuickPrompt={(text) => void send(text)}
+        onQuickTalk={onQuickTalk}
       />
       <Composer
         onSend={send}
         sending={locked}
         error={error}
         locationEpoch={locationEpoch}
+        quickTalkSignal={quickTalkSignal}
+        onSelectedNpcChange={onSelectedNpcChange}
       />
       <CheckDice dice={checkDice} />
       {worldOpen && (

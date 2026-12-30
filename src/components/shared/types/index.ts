@@ -61,7 +61,17 @@ export interface ICheckEntry {
   passed?: boolean
 }
 
-export type ILogEntry = ITurnReply & { id: string } | IPlayerEntry | ICheckEntry
+export interface ILocationDividerEntry {
+  id: string
+  agent: "divider"
+  locationName: string
+}
+
+export type ILogEntry =
+  | (ITurnReply & { id: string })
+  | IPlayerEntry
+  | ICheckEntry
+  | ILocationDividerEntry
 
 export type ItemCategory = "weapons" | "armor" | "consumables" | "quest" | "other"
 export type CategoryFilter = "all" | ItemCategory

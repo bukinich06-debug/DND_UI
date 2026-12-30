@@ -1,6 +1,6 @@
 "use client"
 
-import type { KeyboardEvent, ReactNode } from "react"
+import type { KeyboardEvent, ReactNode, RefObject } from "react"
 import { useTranslations } from "next-intl"
 import type { StructuredActionId } from "../types"
 import type {
@@ -29,6 +29,7 @@ interface IActionFormProps {
   exitsLoading: boolean
   sending: boolean
   onSubmit: () => void
+  talkSayRef?: RefObject<HTMLTextAreaElement | null>
 }
 
 export const ActionForm = ({
@@ -41,6 +42,7 @@ export const ActionForm = ({
   exitsLoading,
   sending,
   onSubmit,
+  talkSayRef,
 }: IActionFormProps) => {
   const t = useTranslations("center.form")
   const weapons = items.filter((item) => item.kind === "weapon")
@@ -76,11 +78,18 @@ export const ActionForm = ({
         </Field>
         <Field label={t("say")}>
           <textarea
-            className={`${fieldClass} min-h-[72px] resize-none`}
+            ref={talkSayRef}
+            className={`${fieldClass} min-h-[60px] resize-none`}
             value={form.say}
             disabled={sending}
             placeholder={t("sayPlaceholder")}
             rows={2}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault()
+                onSubmit()
+              }
+            }}
             onChange={(e) => onChange({ say: e.target.value })}
           />
         </Field>

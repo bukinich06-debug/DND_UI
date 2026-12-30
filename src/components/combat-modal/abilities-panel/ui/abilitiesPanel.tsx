@@ -12,8 +12,10 @@ interface IAbilitiesPanelProps {
   combatants: ICombatant[]
   playerId: string
   potionCount: number
+  potionName?: string
   player: IPlayer | null
   onAttack: (targetName: string, weaponName: string) => void
+  onDrinkPotion: () => void
   isPlayerTurn: boolean
   isAnyActionInProgress: boolean
 }
@@ -23,8 +25,10 @@ export const AbilitiesPanel = ({
   combatants,
   playerId,
   potionCount,
+  potionName,
   player,
   onAttack,
+  onDrinkPotion,
   isPlayerTurn,
   isAnyActionInProgress,
 }: IAbilitiesPanelProps) => {
@@ -76,9 +80,12 @@ export const AbilitiesPanel = ({
         )}
         {potionCount > 0 && (
           <PotionSlot
+            name={potionName}
             count={potionCount}
             bonusActionUsed={playerCombatant?.bonusActionUsed ?? false}
             isPlayerTurn={isPlayerTurn}
+            isAnyActionInProgress={isAnyActionInProgress}
+            onDrink={onDrinkPotion}
           />
         )}
       </div>

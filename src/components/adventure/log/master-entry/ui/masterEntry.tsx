@@ -7,35 +7,44 @@ interface IMasterEntryProps {
   entry: IMasterReply
 }
 
-const VERDICT_KEY: Record<MasterVerdict, "verdictAllowed" | "verdictDenied" | "verdictPartial" | "verdictCheck" | "verdictDeferCombat"> =
-  {
-    allowed: "verdictAllowed",
-    denied: "verdictDenied",
-    partial: "verdictPartial",
-    check: "verdictCheck",
-    defer_combat: "verdictDeferCombat",
-  }
+const VISIBLE_VERDICTS: Partial<
+  Record<
+    MasterVerdict,
+    { key: "verdictDenied" | "verdictCheck"; cls: string }
+  >
+> = {
+  denied: {
+    key: "verdictDenied",
+    cls: "border-combat/60 bg-combat/15 text-combat",
+  },
+  check: {
+    key: "verdictCheck",
+    cls: "border-gold/50 bg-gold/10 text-gold",
+  },
+}
 
 export const MasterEntry = ({ entry }: IMasterEntryProps) => {
   const t = useTranslations("center")
   const say = entry.say.trim()
   if (!say) return null
 
-  const showVerdict = entry.verdict !== "defer_combat"
+  const badge = VISIBLE_VERDICTS[entry.verdict]
 
   return (
-    <div className="mb-5">
-      <div className="mb-1.5 flex items-baseline gap-2">
-        <span className="font-sans text-[13px] tracking-wide text-foreground">
+    <div className="entry-fade-in mb-5">
+      <div className="mb-1.5 flex items-center gap-2">
+        <span className="font-serif text-[15px] font-semibold tracking-wide text-gold">
           {t("masterLabel")}
         </span>
-        {showVerdict && (
-          <span className="font-sans text-[11px] uppercase tracking-wide text-muted">
-            {t(VERDICT_KEY[entry.verdict])}
+        {badge && (
+          <span
+            className={`border px-1.5 py-0.5 font-sans text-[10px] font-medium uppercase tracking-wider ${badge.cls}`}
+          >
+            {t(badge.key)}
           </span>
         )}
       </div>
-      <p className="m-0 font-sans text-[15px] leading-[1.5] text-narration">
+      <p className="m-0 font-sans text-[15px] leading-[1.6] text-narration">
         {say}
       </p>
     </div>

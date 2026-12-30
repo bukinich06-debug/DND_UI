@@ -34,6 +34,7 @@ interface IPendingCheck {
 
 interface IParams {
   onLocationChanged: () => void
+  onWorldChanged: () => void
   onShopOpen?: (signal: IOpenShopSignal) => void
 }
 
@@ -73,7 +74,11 @@ const appendAssistant = (
   return [...chat, { role: "assistant", content: assistantText }]
 }
 
-export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
+export const useTurn = ({
+  onLocationChanged,
+  onWorldChanged,
+  onShopOpen,
+}: IParams) => {
   const refreshPurse = useRefreshPurse()
   const checkDice = useCheckDice()
   const locationIdRef = useRef<string | null>(null)
@@ -82,6 +87,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
   const [messages, setMessages] = useState<IChatMessage[]>([])
   const [pending, setPending] = useState<IPendingCheck | null>(null)
   const [sending, setSending] = useState(false)
+  const [thinkingSpeaker, setThinkingSpeaker] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   const beginAwaiting = useCallback(() => {
@@ -91,7 +97,10 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
 
   const endAwaiting = useCallback(() => {
     awaitingDepthRef.current = Math.max(0, awaitingDepthRef.current - 1)
-    if (awaitingDepthRef.current === 0) setSending(false)
+    if (awaitingDepthRef.current === 0) {
+      setSending(false)
+      setThinkingSpeaker(null)
+    }
   }, [])
 
   useEffect(() => {
@@ -106,20 +115,6 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
     return () => controller.abort()
   }, [])
 
-  const syncPlace = async (replies: ITurnReply[]) => {
-    try {
-      const data = await getPlayerPlace()
-      const nextId = placeId(data)
-      if (nextId !== locationIdRef.current) {
-        locationIdRef.current = nextId
-        onLocationChanged()
-        if (!turnMovedPlayer(replies)) await requestAndAddLocationLook()
-      }
-    } catch {
-      /* ход уже показан — ошибка места не валит UI */
-    }
-  }
-
   const requestAndAddLocationLook = useCallback(async () => {
     beginAwaiting()
     try {
@@ -131,6 +126,30 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
       endAwaiting()
     }
   }, [beginAwaiting, endAwaiting])
+
+  const syncPlace = async (replies: ITurnReply[]) => {
+    try {
+      const data = await getPlayerPlace()
+      const nextId = placeId(data)
+      if (nextId !== locationIdRef.current) {
+        locationIdRef.current = nextId
+        onLocationChanged()
+        if (data.location?.name) {
+          setEntries((prev) => [
+            ...prev,
+            {
+              id: crypto.randomUUID(),
+              agent: "divider",
+              locationName: data.location!.name,
+            },
+          ])
+        }
+        if (!turnMovedPlayer(replies)) await requestAndAddLocationLook()
+      }
+    } catch {
+      /* ход уже показан — ошибка места не валит UI */
+    }
+  }
 
   const applyReplies = (result: ITurnResult, resumeChat: IChatMessage[]) => {
     const extra: ILogEntry[] = result.replies.map(withId)
@@ -168,7 +187,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
     }
   }
 
-  const send = async (text: string) => {
+  const send = async (text: string, speakerName?: string | null) => {
     if (pending) return
     const player: ILogEntry = {
       id: crypto.randomUUID(),
@@ -178,6 +197,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
     }
     const next: IChatMessage[] = [...messages, { role: "user", content: text }]
     setEntries((prev) => [...prev, player])
+    setThinkingSpeaker(speakerName ?? null)
     beginAwaiting()
     setError(null)
     try {
@@ -186,6 +206,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
       applyReplies(result, next)
       await refreshPurse()
       await syncPlace(result.replies)
+      onWorldChanged()
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Не удалось выполнить ход.")
       throw err
@@ -196,6 +217,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
 
   const rollCheck = async () => {
     if (!pending || sending) return
+    setThinkingSpeaker(null)
     beginAwaiting()
     setError(null)
     const current = pending
@@ -213,6 +235,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
         },
         rollId: roll.id,
       })
+      // Ждём окончания анимации 3D-кубика ДО обновления журнала, панелей и тостов.
       await animation
       setEntries((prev) =>
         prev.map((entry) => {
@@ -225,6 +248,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
       applyReplies(result, current.messages)
       await refreshPurse()
       await syncPlace(result.replies)
+      onWorldChanged()
     } catch (err: unknown) {
       checkDice.cancel()
       setError(
@@ -240,8 +264,9 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
       if (replies.length === 0) return
       const extra: ILogEntry[] = replies.map(withId)
       setEntries((prev) => [...prev, ...extra])
+      onWorldChanged()
     },
-    [],
+    [onWorldChanged],
   )
 
   return {
@@ -250,6 +275,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
     rollCheck,
     checkDice,
     sending,
+    thinkingSpeaker,
     locked: sending || Boolean(pending),
     error,
     requestLocationLook: requestAndAddLocationLook,

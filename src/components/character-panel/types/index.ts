@@ -1,9 +1,12 @@
-import type { TabId } from "@/components/shared/types"
+import type { IInventoryItem } from "@/components/shared/types"
 
 export interface ICharacterPanelProps {
+  player: IPlayer | null
+  items: IInventoryItem[]
+  loading?: boolean
   onInventory: () => void
-  activeTab: TabId
-  setActiveTab: (tab: TabId) => void
+  onCharacterSheet: () => void
+  onJournal: () => void
 }
 
 export interface IPlayer {

@@ -57,6 +57,24 @@
     "conditionsList": {
       "focused": "Focused",
       "wet": "Wet (rain)"
+    },
+    "noEquipment": "Nothing equipped",
+    "moreItems": "+ {count} more",
+    "tempHp": "+{amount} temp HP",
+    "exhaustion": "Exhaustion {level}",
+    "classes": {
+      "fighter": "Fighter",
+      "barbarian": "Barbarian",
+      "bard": "Bard",
+      "cleric": "Cleric",
+      "druid": "Druid",
+      "monk": "Monk",
+      "paladin": "Paladin",
+      "ranger": "Ranger",
+      "rogue": "Rogue",
+      "sorcerer": "Sorcerer",
+      "warlock": "Warlock",
+      "wizard": "Wizard"
     }
   },
   "center": {
@@ -128,7 +146,14 @@
       "environment": "Environment",
       "stealthAction": "What you do",
       "stealthActionPlaceholder": "Hide, sneak…"
-    }
+    },
+    "moreActions": "More",
+    "checkRollButton": "Roll d20",
+    "welcomeLabel": "Current Location",
+    "promptLookAround": "Look around",
+    "promptLookAroundText": "I look around",
+    "promptTalkTo": "Talk to {name}",
+    "thinkingNpc": "{name} is replying…"
   },
   "actions": {
     "free": "Free",
@@ -173,7 +198,31 @@
     "questObj1": "Learn what Gareth knows",
     "questObj2": "Speak to the cloaked traveler",
     "questObj3": "Locate the Harwick wagons",
-    "questProgress": "{done} of {total} objectives complete"
+    "questProgress": "{done} of {total} objectives complete",
+    "dayTime": "Day {day} · {time}",
+    "threatCalm": "Calm",
+    "threatMonsters": "Monsters nearby",
+    "threatCombat": "In combat (round {round})",
+    "openCombat": "Enter combat",
+    "questsEmpty": "No active quests yet",
+    "questsAllDone": "Completed quests: {count}",
+    "exits": "Exits",
+    "exitsEmpty": "No exits nearby",
+    "goToExit": "I go to {name}",
+    "npcRoles": {
+      "keeper": "Keeper",
+      "guest": "Guest",
+      "merchant": "Merchant",
+      "guard": "Guard",
+      "villager": "Villager",
+      "patron": "Patron",
+      "innkeeper": "Innkeeper",
+      "blacksmith": "Blacksmith",
+      "priest": "Priest",
+      "noble": "Noble",
+      "traveler": "Traveler",
+      "bandit": "Bandit"
+    }
   },
   "inventory": {
     "title": "Inventory",
@@ -426,7 +475,8 @@
       },
       "strike": "Strike {index}: {result}",
       "strikeNamed": "Strike {index} ({name}): {result}"
-    }
+    },
+    "drinkPotionMessage": "I drink {potionName}"
   },
   "dice": {
     "narration": "A faint rustle comes from behind the door. Someone — or something — is waiting on the other side.",
@@ -558,5 +608,72 @@
     "hooksEmpty": "No hooks yet.",
     "hooksRunning": "Waiting for post-hooks…",
     "turnId": "turn"
+  },
+  "characterSheet": {
+    "close": "Close",
+    "speed": "Speed",
+    "feet": "ft",
+    "savingThrows": "Saving Throws",
+    "skillsTitle": "Skill Proficiencies",
+    "expertise": "expertise",
+    "features": "Features & Traits",
+    "languages": "Languages",
+    "proficiencies": "Other Proficiencies",
+    "none": "None",
+    "skills": {
+      "acrobatics": "Acrobatics",
+      "animal_handling": "Animal Handling",
+      "arcana": "Arcana",
+      "athletics": "Athletics",
+      "deception": "Deception",
+      "history": "History",
+      "insight": "Insight",
+      "intimidation": "Intimidation",
+      "investigation": "Investigation",
+      "medicine": "Medicine",
+      "nature": "Nature",
+      "perception": "Perception",
+      "performance": "Performance",
+      "persuasion": "Persuasion",
+      "religion": "Religion",
+      "sleight_of_hand": "Sleight of Hand",
+      "stealth": "Stealth",
+      "survival": "Survival"
+    }
+  },
+  "journal": {
+    "title": "Quest Journal",
+    "close": "Close",
+    "empty": "No quests yet. Talk to locals or explore the area.",
+    "sections": {
+      "active": "Active",
+      "done": "Completed",
+      "failed": "Failed"
+    },
+    "status": {
+      "active": "Active",
+      "ready": "Ready to turn in",
+      "done": "Completed",
+      "failed": "Failed"
+    },
+    "progress": {
+      "poisoned": "Poison placed, return to Marta",
+      "bait_placed": "Bait placed, return to Korin",
+      "generic": "Quest progressed"
+    }
+  },
+  "timeOfDay": {
+    "morning": "Morning",
+    "noon": "Noon",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "lateEvening": "Late Evening",
+    "midnight": "Midnight",
+    "night": "Night"
+  },
+  "toasts": {
+    "itemReceived": "Received: {name}",
+    "questAdded": "New quest: {title}",
+    "questDone": "Quest completed: {title}"
   }
 }

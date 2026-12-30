@@ -57,6 +57,24 @@
     "conditionsList": {
       "focused": "Сосредоточен",
       "wet": "Мокрый (дождь)"
+    },
+    "noEquipment": "Нет экипировки",
+    "moreItems": "+ ещё {count}",
+    "tempHp": "+{amount} врем. ОЗ",
+    "exhaustion": "Истощение {level}",
+    "classes": {
+      "fighter": "Воин",
+      "barbarian": "Варвар",
+      "bard": "Бард",
+      "cleric": "Жрец",
+      "druid": "Друид",
+      "monk": "Монах",
+      "paladin": "Паладин",
+      "ranger": "Следопыт",
+      "rogue": "Плут",
+      "sorcerer": "Чародей",
+      "warlock": "Колдун",
+      "wizard": "Волшебник"
     }
   },
   "center": {
@@ -128,7 +146,14 @@
       "environment": "Окружение",
       "stealthAction": "Что делаете",
       "stealthActionPlaceholder": "Спрятаться, прокрасться…"
-    }
+    },
+    "moreActions": "Ещё",
+    "checkRollButton": "Бросить d20",
+    "welcomeLabel": "Текущая локация",
+    "promptLookAround": "Осмотреться вокруг",
+    "promptLookAroundText": "Осматриваюсь вокруг",
+    "promptTalkTo": "Поговорить с {name}",
+    "thinkingNpc": "{name} отвечает…"
   },
   "actions": {
     "free": "Обычное",
@@ -173,7 +198,31 @@
     "questObj1": "Узнать, что знает Гарет",
     "questObj2": "Поговорить с путником в плаще",
     "questObj3": "Найти повозки Харвика",
-    "questProgress": "{done} из {total} целей выполнено"
+    "questProgress": "{done} из {total} целей выполнено",
+    "dayTime": "День {day} · {time}",
+    "threatCalm": "Спокойно",
+    "threatMonsters": "Рядом монстры",
+    "threatCombat": "Идёт бой (раунд {round})",
+    "openCombat": "Перейти в бой",
+    "questsEmpty": "Активных заданий пока нет",
+    "questsAllDone": "Выполнено заданий: {count}",
+    "exits": "Выходы",
+    "exitsEmpty": "Выходов рядом нет",
+    "goToExit": "Иду в {name}",
+    "npcRoles": {
+      "keeper": "Хозяин",
+      "guest": "Гость",
+      "merchant": "Торговец",
+      "guard": "Стражник",
+      "villager": "Местный житель",
+      "patron": "Посетитель",
+      "innkeeper": "Трактирщик",
+      "blacksmith": "Кузнец",
+      "priest": "Жрец",
+      "noble": "Дворянин",
+      "traveler": "Путник",
+      "bandit": "Разбойник"
+    }
   },
   "inventory": {
     "title": "Инвентарь",
@@ -426,7 +475,8 @@
       },
       "strike": "{index}-й удар: {result}",
       "strikeNamed": "{index}-й удар ({name}): {result}"
-    }
+    },
+    "drinkPotionMessage": "Пью {potionName}"
   },
   "dice": {
     "narration": "Из-за двери доносится едва слышный шорох. Кто-то — или что-то — ждёт по ту сторону.",
@@ -558,5 +608,72 @@
     "hooksEmpty": "Hooks пока нет.",
     "hooksRunning": "Ожидание post-hooks…",
     "turnId": "ход"
+  },
+  "characterSheet": {
+    "close": "Закрыть",
+    "speed": "Скорость",
+    "feet": "фт",
+    "savingThrows": "Спасброски",
+    "skillsTitle": "Владение навыками",
+    "expertise": "компетентность",
+    "features": "Умения и особенности",
+    "languages": "Языки",
+    "proficiencies": "Прочие владения",
+    "none": "Нет",
+    "skills": {
+      "acrobatics": "Акробатика",
+      "animal_handling": "Уход за животными",
+      "arcana": "Магия",
+      "athletics": "Атлетика",
+      "deception": "Обман",
+      "history": "История",
+      "insight": "Проницательность",
+      "intimidation": "Запугивание",
+      "investigation": "Анализ",
+      "medicine": "Медицина",
+      "nature": "Природа",
+      "perception": "Внимательность",
+      "performance": "Выступление",
+      "persuasion": "Убеждение",
+      "religion": "Религия",
+      "sleight_of_hand": "Ловкость рук",
+      "stealth": "Скрытность",
+      "survival": "Выживание"
+    }
+  },
+  "journal": {
+    "title": "Журнал заданий",
+    "close": "Закрыть",
+    "empty": "Заданий пока нет. Поговорите с местными жителями или осмотритесь вокруг.",
+    "sections": {
+      "active": "Активные",
+      "done": "Выполненные",
+      "failed": "Проваленные"
+    },
+    "status": {
+      "active": "Активен",
+      "ready": "Можно сдать",
+      "done": "Выполнен",
+      "failed": "Провален"
+    },
+    "progress": {
+      "poisoned": "Яд подсыпан, вернитесь к Марте",
+      "bait_placed": "Подкормка подложена, вернитесь к Корину",
+      "generic": "Задание продвинулось"
+    }
+  },
+  "timeOfDay": {
+    "morning": "Утро",
+    "noon": "Полдень",
+    "afternoon": "День",
+    "evening": "Вечер",
+    "lateEvening": "Поздний вечер",
+    "midnight": "Полночь",
+    "night": "Ночь"
+  },
+  "toasts": {
+    "itemReceived": "Получено: {name}",
+    "questAdded": "Новое задание: {title}",
+    "questDone": "Задание выполнено: {title}"
   }
 }
