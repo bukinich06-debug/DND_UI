@@ -20,6 +20,7 @@ import type { IInventoryItem } from "@/components/shared/types"
 import { playerNaturals } from "../helpers/playerNaturals"
 import type { IPlayer } from "@/components/character-panel/types"
 import type { ICombatOutcome, ICombatToolCall, IEncounter } from "../types"
+import type { IActiveCombatState } from "@/components/shared/world-data"
 
 interface ICombatModalProps {
   // Не используется: предметы боя загружает сам CombatModal и обновляет при старте боя.
@@ -27,12 +28,16 @@ interface ICombatModalProps {
   playerId: string
   player: IPlayer | null
   campaignId?: string
+  onWorldChanged?: () => void
+  onCombatStateChange?: (state: IActiveCombatState | null) => void
 }
 
 export const CombatModal = ({
   playerId,
   player,
   campaignId,
+  onWorldChanged,
+  onCombatStateChange,
 }: ICombatModalProps) => {
   const t = useTranslations("combat")
   const {
@@ -48,9 +53,10 @@ export const CombatModal = ({
     campaignId,
   })
   const activeEncounterId = encounter?.active ? encounter.id : null
+  const [itemsTick, setItemsTick] = useState(0)
   const { items } = useCombatItems({
     playerId,
-    refreshKey: activeEncounterId,
+    refreshKey: activeEncounterId ? `${activeEncounterId}:${itemsTick}` : null,
   })
 
   // Новый бой, начавшийся во время игры, не открываем поверх журнала сразу:
@@ -72,6 +78,23 @@ export const CombatModal = ({
     knownEncounterIdRef.current = activeEncounterId
     if (!activeEncounterId) setOpenedEncounterId(null)
   }, [loading, activeEncounterId])
+
+  const openActiveCombat = useCallback(() => {
+    if (activeEncounterId) setOpenedEncounterId(activeEncounterId)
+  }, [activeEncounterId])
+
+  useEffect(() => {
+    if (!onCombatStateChange) return
+    if (encounter?.active) {
+      onCombatStateChange({
+        active: true,
+        round: encounter.round,
+        openCombat: openActiveCombat,
+      })
+    } else {
+      onCombatStateChange(null)
+    }
+  }, [encounter?.active, encounter?.round, openActiveCombat, onCombatStateChange])
 
   const combatPending =
     Boolean(activeEncounterId) && openedEncounterId !== activeEncounterId
@@ -242,6 +265,8 @@ export const CombatModal = ({
       else cancel()
     } catch {
       cancel()
+      setItemsTick((n) => n + 1)
+      onWorldChanged?.()
     } finally {
       endHold(currentVersion)
     }
@@ -271,7 +296,15 @@ export const CombatModal = ({
   }
 
   if (outcome && !holdUi) {
-    return <CombatOutcome outcome={outcome} onClose={closeOutcome} />
+    return (
+      <CombatOutcome
+        outcome={outcome}
+        onClose={() => {
+          closeOutcome()
+          onWorldChanged?.()
+        }}
+      />
+    )
   }
 
   const view = held ?? encounter
@@ -314,6 +347,13 @@ export const CombatModal = ({
 
   const potions = items.filter(isHealingPotion)
   const potionCount = potions.reduce((sum, p) => sum + p.qty, 0)
+  const primaryPotionName = potions[0]?.name ?? t("healingPotion")
+
+  const handleDrinkPotion = () => {
+    const drinkMessage = t("drinkPotionMessage", { potionName: primaryPotionName })
+    setMessage(drinkMessage)
+    void handlePlayerTurn(drinkMessage)
+  }
 
   const playerCombatant =
     view.combatants.find((c) => c.playerId === playerId) || null
@@ -438,8 +478,10 @@ export const CombatModal = ({
                 combatants={view.combatants}
                 playerId={playerId}
                 potionCount={potionCount}
+                potionName={primaryPotionName}
                 player={player}
                 onAttack={handleAttack}
+                onDrinkPotion={handleDrinkPotion}
                 isPlayerTurn={canPlayerAct}
                 isAnyActionInProgress={isAnyActionInProgress}
               />

@@ -5,6 +5,7 @@ interface ILocation {
   id: string
   name: string
   parentId: string | null
+  isSecret?: boolean
 }
 
 interface IPlayerLocation {
@@ -52,12 +53,12 @@ export const getExits = async ({
   const exits: IComposerExit[] = []
 
   if (here.parentId) {
-    const parent = locs.find((loc) => loc.id === here.parentId)
+    const parent = locs.find((loc) => loc.id === here.parentId && !loc.isSecret)
     if (parent) exits.push({ id: parent.id, name: parent.name, kind: "parent" })
   }
 
   for (const loc of locs) {
-    if (loc.parentId === hereId)
+    if (loc.parentId === hereId && !loc.isSecret)
       exits.push({ id: loc.id, name: loc.name, kind: "child" })
   }
 

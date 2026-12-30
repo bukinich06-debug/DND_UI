@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import type { ActionId } from "@/components/shared/types"
+import type { IQuickTalkSignal } from "@/components/shared/world-data"
 import { buildTurnText, canSendAction } from "../helpers/buildTurnText"
 import {
   emptyForm,
@@ -10,10 +11,12 @@ import {
 } from "../types"
 
 interface IUseComposerParams {
-  onSend: (text: string) => Promise<void>
+  onSend: (text: string, speakerName?: string | null) => Promise<void>
   sending: boolean
   npcs: IComposerNpc[]
   items: IComposerItem[]
+  quickTalkSignal?: IQuickTalkSignal | null
+  onSelectedNpcChange?: (npcId: string | null) => void
 }
 
 export const useComposer = ({
@@ -21,10 +24,38 @@ export const useComposer = ({
   sending,
   npcs,
   items,
+  quickTalkSignal,
+  onSelectedNpcChange,
 }: IUseComposerParams) => {
   const [action, setAction] = useState<ActionId>("free")
   const [input, setInput] = useState("")
   const [form, setForm] = useState<IActionFormState>(emptyForm)
+  const talkSayRef = useRef<HTMLTextAreaElement | null>(null)
+  const lastTalkSeqRef = useRef(0)
+
+  useEffect(() => {
+    if (!quickTalkSignal || quickTalkSignal.seq === lastTalkSeqRef.current) return
+    lastTalkSeqRef.current = quickTalkSignal.seq
+
+    setAction("talk")
+    setForm((prev) => {
+      const carriedDraft = prev.say.trim() ? prev.say : input
+      return {
+        ...prev,
+        npcId: quickTalkSignal.npcId,
+        say: carriedDraft,
+      }
+    })
+    if (input.trim()) setInput("")
+
+    requestAnimationFrame(() => {
+      talkSayRef.current?.focus()
+    })
+  }, [quickTalkSignal, input])
+
+  useEffect(() => {
+    onSelectedNpcChange?.(action === "talk" && form.npcId ? form.npcId : null)
+  }, [action, form.npcId, onSelectedNpcChange])
 
   const selectAction = (id: ActionId) => {
     if (id === action) return
@@ -46,8 +77,12 @@ export const useComposer = ({
         ? input.trim()
         : buildTurnText({ action, form, npcs, items, exits })
     if (!text) return
+    const speakerName =
+      action === "talk"
+        ? (npcs.find((n) => n.id === form.npcId)?.name ?? null)
+        : null
     try {
-      await onSend(text)
+      await onSend(text, speakerName)
       setInput("")
       setForm(emptyForm())
     } catch {
@@ -65,5 +100,6 @@ export const useComposer = ({
     canSend,
     send,
     setForm,
+    talkSayRef,
   }
 }

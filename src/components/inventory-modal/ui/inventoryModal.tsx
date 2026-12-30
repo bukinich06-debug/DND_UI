@@ -19,8 +19,6 @@ const CATEGORY_FILTERS: CategoryFilter[] = [
   "other",
 ]
 
-const WEIGHT_LIMIT = 120
-
 interface IInventoryModalProps {
   onClose: () => void
   playerId?: string
@@ -55,7 +53,6 @@ export const InventoryModal = ({
     totalWeight,
   } = useInventoryFilter(items)
   const unit = t("unit")
-  const overloaded = totalWeight > WEIGHT_LIMIT
 
   useEffect(() => {
     clearActionError()
@@ -117,21 +114,10 @@ export const InventoryModal = ({
             <div className="mt-0.5 flex flex-wrap items-center gap-x-0 gap-y-1 text-xs text-muted">
               <span>
                 {t("weight")}:{" "}
-                <span
-                  className={`font-mono ${overloaded ? "text-combat" : "text-foreground-dim"}`}
-                >
-                  {t("weightValue", {
-                    total: totalWeight,
-                    max: WEIGHT_LIMIT,
-                    unit,
-                  })}
+                <span className="font-mono text-foreground-dim">
+                  {totalWeight.toFixed(1)} {unit}
                 </span>
               </span>
-              {overloaded && (
-                <span className="ml-2 border border-combat px-[5px] py-px text-[11px] font-semibold uppercase tracking-wide text-combat">
-                  {t("overloaded")}
-                </span>
-              )}
               <span className="mx-2 inline-block text-border-light">·</span>
               {t("purse")}: <Purse />
               <span className="mx-2 inline-block text-border-light">·</span>
