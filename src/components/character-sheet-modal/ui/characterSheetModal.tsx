@@ -68,6 +68,25 @@ export const CharacterSheetModal = ({
   const allKnownSkills = Array.from(new Set([...player.skillProf, ...player.skillExpertise]))
   const saveProfs = new Set(player.saveProf.map((s) => s.toLowerCase()))
 
+  const translateValue = (
+    group:
+      | "speciesNames"
+      | "backgrounds"
+      | "languageNames"
+      | "armorProficiencies"
+      | "weaponProficiencies",
+    value: string,
+  ) => {
+    const key = value.trim().toLowerCase().replace(/[\s_-]+/g, "_")
+    return tSheet.has(group + "." + key) ? tSheet(group + "." + key) : value
+  }
+
+  const proficiencies = [
+    ...player.armorProf.map((value) => translateValue("armorProficiencies", value)),
+    ...player.weaponProf.map((value) => translateValue("weaponProficiencies", value)),
+    ...player.toolProf,
+  ]
+
   const formatSkillName = (skill: string) => {
     const key = skill.toLowerCase().replace(/[\s-]+/g, "_")
     return tSheet.has(`skills.${key}`) ? tSheet(`skills.${key}`) : skill
@@ -100,8 +119,8 @@ export const CharacterSheetModal = ({
               </h2>
               <p className="m-0 mt-0.5 font-sans text-xs text-muted">
                 {tChar("classLevel", { className: classLabel, level: player.level })}
-                {player.species ? ` · ${player.species}` : ""}
-                {player.background ? ` · ${player.background}` : ""}
+                {player.species ? ` · ${translateValue("speciesNames", player.species)}` : ""}
+                {player.background ? ` · ${translateValue("backgrounds", player.background)}` : ""}
               </p>
             </div>
           </div>
@@ -274,7 +293,7 @@ export const CharacterSheetModal = ({
               </h3>
               <p className="m-0 font-sans text-xs text-foreground-dim">
                 {player.languages.length > 0
-                  ? player.languages.join(", ")
+                  ? player.languages.map((language) => translateValue("languageNames", language)).join(", ")
                   : tSheet("none")}
               </p>
             </div>
@@ -283,8 +302,8 @@ export const CharacterSheetModal = ({
                 {tSheet("proficiencies")}
               </h3>
               <p className="m-0 font-sans text-xs text-foreground-dim">
-                {[...player.armorProf, ...player.weaponProf, ...player.toolProf].length > 0
-                  ? [...player.armorProf, ...player.weaponProf, ...player.toolProf].join(", ")
+                {proficiencies.length > 0
+                  ? proficiencies.join(", ")
                   : tSheet("none")}
               </p>
             </div>

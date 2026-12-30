@@ -61,7 +61,7 @@ export const WeaponSlot = ({
   const isDisabled = !isPlayerTurn || actionUsed || isAnyActionInProgress
 
   return (
-    <div className="border border-border bg-panel p-3">
+    <div className="min-w-0 border border-border bg-panel p-3 [overflow-wrap:anywhere]">
       <div className="mb-2 font-sans text-sm font-semibold text-foreground">
         {weapon.name}
       </div>
@@ -96,7 +96,7 @@ export const WeaponSlot = ({
             value={selectedTargetId}
             onChange={(e) => setSelectedTargetId(e.target.value)}
             disabled={isDisabled}
-            className="mb-2 w-full border border-border bg-panel-alt p-2 font-sans text-xs text-foreground outline-none disabled:cursor-not-allowed disabled:opacity-50"
+            className="mb-2 w-full min-w-0 max-w-full border border-border bg-panel-alt p-2 font-sans text-xs text-foreground outline-none disabled:cursor-not-allowed disabled:opacity-50"
           >
             <option value="">{t("selectTarget")}</option>
             {availableTargets.map((target) => (

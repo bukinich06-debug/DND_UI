@@ -11,6 +11,7 @@ export const useComposerLists = ({ locationEpoch }: IParams) => {
   const [npcs, setNpcs] = useState<IComposerNpc[]>([])
   const [items, setItems] = useState<IComposerItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadedEpoch, setLoadedEpoch] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
@@ -23,8 +24,10 @@ export const useComposerLists = ({ locationEpoch }: IParams) => {
       getItems({ signal: controller.signal }),
     ])
       .then(([nextNpcs, nextItems]) => {
+        if (controller.signal.aborted) return
         setNpcs(nextNpcs)
         setItems(nextItems)
+        setLoadedEpoch(locationEpoch)
       })
       .catch((err: unknown) => {
         if (controller.signal.aborted) return
@@ -41,5 +44,11 @@ export const useComposerLists = ({ locationEpoch }: IParams) => {
     return () => controller.abort()
   }, [locationEpoch])
 
-  return { npcs, items, loading, error }
+  return {
+    npcs,
+    items,
+    loading,
+    error,
+    npcsReady: !loading && !error && loadedEpoch === locationEpoch,
+  }
 }

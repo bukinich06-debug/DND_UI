@@ -37,7 +37,7 @@ export const AbilitiesPanel = ({
   const playerCombatant = combatants.find((c) => c.playerId === playerId) || null
 
   return (
-    <div className="flex w-[280px] shrink-0 flex-col gap-4 overflow-y-auto border-l border-border bg-panel-alt p-4">
+    <div className="flex w-[280px] min-w-0 max-w-full shrink-0 flex-col gap-4 overflow-x-hidden overflow-y-auto border-l border-border bg-panel-alt p-4 [&>*]:min-w-0">
       <ActionEconomyBar
         playerCombatant={playerCombatant}
         isPlayerTurn={isPlayerTurn}

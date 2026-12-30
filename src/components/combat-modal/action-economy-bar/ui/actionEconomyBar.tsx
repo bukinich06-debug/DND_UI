@@ -38,10 +38,10 @@ export const ActionEconomyBar = ({
     used ? t("spent") : t("available")
 
   return (
-    <div className="mb-4 rounded border border-border bg-panel-alt p-3">
-      <div className="mb-3 flex items-center justify-between">
+    <div className="mb-4 min-w-0 rounded border border-border bg-panel-alt p-3">
+      <div className="mb-3 flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-2">
         <div
-          className={`flex items-center gap-1.5 ${getActionClasses(playerCombatant.actionUsed)}`}
+          className={`flex min-w-0 items-center gap-1.5 break-words [&>svg]:shrink-0 ${getActionClasses(playerCombatant.actionUsed)}`}
           title={getActionTitle(playerCombatant.actionUsed)}
         >
           <IconAction />
@@ -51,7 +51,7 @@ export const ActionEconomyBar = ({
         </div>
 
         <div
-          className={`flex items-center gap-1.5 ${getActionClasses(playerCombatant.bonusActionUsed)}`}
+          className={`flex min-w-0 items-center gap-1.5 break-words [&>svg]:shrink-0 ${getActionClasses(playerCombatant.bonusActionUsed)}`}
           title={getActionTitle(playerCombatant.bonusActionUsed)}
         >
           <IconBonusAction />
@@ -61,7 +61,7 @@ export const ActionEconomyBar = ({
         </div>
 
         <div
-          className={`flex items-center gap-1.5 ${getActionClasses(playerCombatant.reactionUsed)}`}
+          className={`flex min-w-0 items-center gap-1.5 break-words [&>svg]:shrink-0 ${getActionClasses(playerCombatant.reactionUsed)}`}
           title={getActionTitle(playerCombatant.reactionUsed)}
         >
           <IconReaction />
@@ -71,14 +71,14 @@ export const ActionEconomyBar = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1.5 text-foreground">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 text-foreground [&>svg]:shrink-0">
           <IconMovement />
           <span className="font-sans text-xs font-semibold">
             {t("movement")}
           </span>
         </div>
-        <div className="flex-1">
+        <div className="min-w-8 flex-1">
           <div className="relative h-4 overflow-hidden rounded border border-border bg-panel">
             <div
               className="h-full bg-accent/60 transition-all"
@@ -88,7 +88,7 @@ export const ActionEconomyBar = ({
             />
           </div>
         </div>
-        <span className="font-sans text-xs text-muted">
+        <span className="shrink-0 whitespace-nowrap font-sans text-xs text-muted">
           {movementRemaining}/{playerCombatant.speed} {t("feet")}
         </span>
       </div>

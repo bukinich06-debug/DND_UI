@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef } from "react"
+import { useState, useEffect, useLayoutEffect, useRef } from "react"
 import type { IOpenShopSignal, ITurnReply } from "@/components/shared/types"
 import type {
   ICampaignInfo,
@@ -21,6 +21,7 @@ interface IAdventureProps {
   quickTalkSignal: IQuickTalkSignal | null
   onQuickTalk: (npcId: string, npcName: string) => void
   onSelectedNpcChange: (npcId: string | null) => void
+  onCheckDiceActiveChange?: (active: boolean) => void
   onOpenJournal: () => void
   onShopOpen?: (signal: IOpenShopSignal) => void
   onSendReady?: (send: (text: string) => Promise<void>, locked: boolean) => void
@@ -39,6 +40,7 @@ export const Adventure = ({
   quickTalkSignal,
   onQuickTalk,
   onSelectedNpcChange,
+  onCheckDiceActiveChange,
   onOpenJournal,
   onShopOpen,
   onSendReady,
@@ -59,6 +61,11 @@ export const Adventure = ({
     beginAwaiting,
     endAwaiting,
   } = useTurn({ onLocationChanged, onWorldChanged, onShopOpen })
+
+  const checkDiceActive = Boolean(checkDice.check && checkDice.roll)
+  useLayoutEffect(() => {
+    onCheckDiceActiveChange?.(checkDiceActive)
+  }, [checkDiceActive, onCheckDiceActiveChange])
 
   const sendRef = useRef(send)
   sendRef.current = send

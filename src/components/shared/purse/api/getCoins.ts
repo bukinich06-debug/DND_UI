@@ -1,4 +1,5 @@
 import type { IPurse } from "@/components/shared/types"
+import { cpToPurse } from "../helpers/cpToPurse"
 
 interface IGetCoinsParams {
   signal?: AbortSignal
@@ -43,5 +44,5 @@ export const getCoins = async ({
   const data = (await res.json()) as ICoinBalance
   if (!data.coins) throw new Error("Некорректный ответ баланса монет.")
 
-  return { coins: data.coins, coinsCp: data.coinsCp }
+  return { coins: cpToPurse(data.coinsCp), coinsCp: data.coinsCp }
 }

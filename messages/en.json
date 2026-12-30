@@ -610,6 +610,54 @@
     "turnId": "turn"
   },
   "characterSheet": {
+    "speciesNames": {
+      "human": "Human",
+      "elf": "Elf",
+      "dwarf": "Dwarf",
+      "halfling": "Halfling",
+      "dragonborn": "Dragonborn",
+      "gnome": "Gnome",
+      "tiefling": "Tiefling",
+      "orc": "Orc",
+      "half_elf": "Half-Elf",
+      "half_orc": "Half-Orc"
+    },
+    "backgrounds": {
+      "soldier": "Soldier",
+      "acolyte": "Acolyte",
+      "criminal": "Criminal",
+      "sage": "Sage",
+      "noble": "Noble",
+      "folk_hero": "Folk Hero",
+      "outlander": "Outlander",
+      "merchant": "Merchant",
+      "guard": "Guard",
+      "wayfarer": "Wayfarer"
+    },
+    "languageNames": {
+      "common": "Common",
+      "dwarvish": "Dwarvish",
+      "elvish": "Elvish",
+      "giant": "Giant",
+      "gnomish": "Gnomish",
+      "goblin": "Goblin",
+      "halfling": "Halfling",
+      "orc": "Orc",
+      "draconic": "Draconic",
+      "infernal": "Infernal",
+      "sylvan": "Sylvan",
+      "undercommon": "Undercommon"
+    },
+    "armorProficiencies": {
+      "light": "Light armor",
+      "medium": "Medium armor",
+      "heavy": "Heavy armor",
+      "shields": "Shields"
+    },
+    "weaponProficiencies": {
+      "simple": "Simple weapons",
+      "martial": "Martial weapons"
+    },
     "close": "Close",
     "speed": "Speed",
     "feet": "ft",
