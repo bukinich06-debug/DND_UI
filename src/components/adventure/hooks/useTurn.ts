@@ -17,6 +17,7 @@ import {
   type ITurnResult,
   type ITurnResume,
 } from "../composer/api/postTurn"
+import { useCheckDice } from "../check-dice"
 import { assistantChatText } from "../composer/helpers/assistantChatText"
 
 const withId = (reply: ITurnReply): ILogEntry => ({
@@ -64,6 +65,7 @@ const appendAssistant = (
 
 export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
   const refreshPurse = useRefreshPurse()
+  const checkDice = useCheckDice()
   const locationIdRef = useRef<string | null>(null)
   const awaitingDepthRef = useRef(0)
   const [entries, setEntries] = useState<ILogEntry[]>([])
@@ -187,8 +189,10 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
     beginAwaiting()
     setError(null)
     const current = pending
+    checkDice.start(current.check)
     try {
       const roll = await postDiceRoll(current.check.skill)
+      const animation = checkDice.land([roll.value])
       const result = await postTurn({
         messages: current.messages,
         resume: current.resume,
@@ -199,6 +203,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
         },
         rollId: roll.id,
       })
+      await animation
       setEntries((prev) =>
         prev.map((entry) => {
           if (entry.id !== current.entryId || entry.agent !== "check")
@@ -211,6 +216,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
       await refreshPurse()
       await syncPlace()
     } catch (err: unknown) {
+      checkDice.cancel()
       setError(
         err instanceof Error ? err.message : "Не удалось выполнить проверку.",
       )
@@ -232,6 +238,7 @@ export const useTurn = ({ onLocationChanged, onShopOpen }: IParams) => {
     entries,
     send,
     rollCheck,
+    checkDice,
     sending,
     locked: sending || Boolean(pending),
     error,
