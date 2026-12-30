@@ -13,7 +13,9 @@ import type { ISituationPanelProps } from "../types"
 const groupMonsters = (monsters: ILocationMonster[]) => {
   const counts = new Map<string, number>()
   for (const m of monsters) {
-    counts.set(m.name, (counts.get(m.name) ?? 0) + 1)
+    const trimmed = m.name.trim()
+    const name = trimmed.replace(/\s+#?\d+$/, "").trim() || m.name
+    counts.set(name, (counts.get(name) ?? 0) + 1)
   }
   return Array.from(counts.entries()).map(([name, count]) =>
     count > 1 ? `${name} ×${count}` : name,

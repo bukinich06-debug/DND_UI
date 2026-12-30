@@ -610,6 +610,54 @@
     "turnId": "ход"
   },
   "characterSheet": {
+    "speciesNames": {
+      "human": "Человек",
+      "elf": "Эльф",
+      "dwarf": "Дварф",
+      "halfling": "Полурослик",
+      "dragonborn": "Драконорождённый",
+      "gnome": "Гном",
+      "tiefling": "Тифлинг",
+      "orc": "Орк",
+      "half_elf": "Полуэльф",
+      "half_orc": "Полуорк"
+    },
+    "backgrounds": {
+      "soldier": "Солдат",
+      "acolyte": "Прислужник",
+      "criminal": "Преступник",
+      "sage": "Мудрец",
+      "noble": "Благородный",
+      "folk_hero": "Народный герой",
+      "outlander": "Чужеземец",
+      "merchant": "Торговец",
+      "guard": "Стражник",
+      "wayfarer": "Странник"
+    },
+    "languageNames": {
+      "common": "Общий",
+      "dwarvish": "Дварфийский",
+      "elvish": "Эльфийский",
+      "giant": "Великаний",
+      "gnomish": "Гномий",
+      "goblin": "Гоблинский",
+      "halfling": "Полуросликов",
+      "orc": "Орочий",
+      "draconic": "Драконий",
+      "infernal": "Инфернальный",
+      "sylvan": "Сильван",
+      "undercommon": "Подземный"
+    },
+    "armorProficiencies": {
+      "light": "Лёгкие доспехи",
+      "medium": "Средние доспехи",
+      "heavy": "Тяжёлые доспехи",
+      "shields": "Щиты"
+    },
+    "weaponProficiencies": {
+      "simple": "Простое оружие",
+      "martial": "Воинское оружие"
+    },
     "close": "Закрыть",
     "speed": "Скорость",
     "feet": "фт",

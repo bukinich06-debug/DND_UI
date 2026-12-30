@@ -27,7 +27,7 @@ export const Composer = ({
   onSelectedNpcChange,
 }: IComposerProps) => {
   const t = useTranslations("center")
-  const { npcs, items, error: listsError } = useComposerLists({ locationEpoch })
+  const { npcs, items, error: listsError, npcsReady } = useComposerLists({ locationEpoch })
   const {
     action,
     selectAction,
@@ -43,6 +43,7 @@ export const Composer = ({
     onSend,
     sending,
     npcs,
+    npcsReady,
     items,
     quickTalkSignal,
     onSelectedNpcChange,

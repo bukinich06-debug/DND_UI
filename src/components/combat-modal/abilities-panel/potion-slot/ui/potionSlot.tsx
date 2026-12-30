@@ -24,7 +24,7 @@ export const PotionSlot = ({
   const isDisabled = !isPlayerTurn || bonusActionUsed || isAnyActionInProgress
 
   return (
-    <div className="border border-border bg-panel p-3">
+    <div className="min-w-0 border border-border bg-panel p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="truncate font-sans text-sm font-semibold text-foreground">
           {name || t("healingPotion")}

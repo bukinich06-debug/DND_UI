@@ -28,6 +28,7 @@ interface ICombatModalProps {
   playerId: string
   player: IPlayer | null
   campaignId?: string
+  checkDiceActive?: boolean
   onWorldChanged?: () => void
   onCombatStateChange?: (state: IActiveCombatState | null) => void
 }
@@ -36,22 +37,47 @@ export const CombatModal = ({
   playerId,
   player,
   campaignId,
+  checkDiceActive = false,
   onWorldChanged,
   onCombatStateChange,
 }: ICombatModalProps) => {
   const t = useTranslations("combat")
   const {
-    encounter,
+    encounter: latestEncounter,
     loading,
     networkError,
     setEncounter,
     pauseUpdates,
     resumeUpdates,
-    pollOutcome,
+    pollOutcome: latestPollOutcome,
   } = useEncounter({
     playerId,
     campaignId,
   })
+
+  // Пока открыт кубик проверки навыка, показываем состояние боя до броска.
+  const [checkDiceHold, setCheckDiceHold] = useState<{
+    encounter: IEncounter | null
+    pollOutcome: typeof latestPollOutcome
+  } | null>(null)
+
+  if (checkDiceActive && checkDiceHold === null) {
+    setCheckDiceHold({
+      encounter: latestEncounter,
+      pollOutcome: latestPollOutcome,
+    })
+  } else if (!checkDiceActive && checkDiceHold !== null) {
+    setCheckDiceHold(null)
+  }
+
+  const checkHold = checkDiceActive
+    ? (checkDiceHold ?? {
+        encounter: latestEncounter,
+        pollOutcome: latestPollOutcome,
+      })
+    : null
+  const encounter = checkHold ? checkHold.encounter : latestEncounter
+  const pollOutcome = checkHold ? checkHold.pollOutcome : latestPollOutcome
   const activeEncounterId = encounter?.active ? encounter.id : null
   const [itemsTick, setItemsTick] = useState(0)
   const { items } = useCombatItems({

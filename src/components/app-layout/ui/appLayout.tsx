@@ -55,6 +55,7 @@ export const AppLayout = () => {
   } = useWorldSync(worldEpoch)
 
   const [combatState, setCombatState] = useState<IActiveCombatState | null>(null)
+  const [checkDiceActive, setCheckDiceActive] = useState(false)
   const [adventureLocked, setAdventureLocked] = useState(false)
   const sendTurnRef = useRef<((text: string) => Promise<void>) | null>(null)
 
@@ -113,6 +114,7 @@ export const AppLayout = () => {
           quickTalkSignal={quickTalkSignal}
           onQuickTalk={triggerQuickTalk}
           onSelectedNpcChange={setSelectedNpcId}
+          onCheckDiceActiveChange={setCheckDiceActive}
           onOpenJournal={() => setJournalOpen(true)}
           onShopOpen={(signal: IOpenShopSignal) => setShopSignal(signal)}
           onSendReady={handleSendReady}
@@ -183,6 +185,7 @@ export const AppLayout = () => {
         )}
 
         <CombatModal
+          checkDiceActive={checkDiceActive}
           playerId={playerId}
           player={player}
           onWorldChanged={bumpWorld}

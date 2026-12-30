@@ -14,6 +14,7 @@ interface IUseComposerParams {
   onSend: (text: string, speakerName?: string | null) => Promise<void>
   sending: boolean
   npcs: IComposerNpc[]
+  npcsReady: boolean
   items: IComposerItem[]
   quickTalkSignal?: IQuickTalkSignal | null
   onSelectedNpcChange?: (npcId: string | null) => void
@@ -23,6 +24,7 @@ export const useComposer = ({
   onSend,
   sending,
   npcs,
+  npcsReady,
   items,
   quickTalkSignal,
   onSelectedNpcChange,
@@ -52,6 +54,20 @@ export const useComposer = ({
       talkSayRef.current?.focus()
     })
   }, [quickTalkSignal, input])
+
+  useEffect(() => {
+    if (!npcsReady) return
+    if (action === "talk" && npcs.length === 0) {
+      setAction("free")
+      const draft = form.say.trim() ? form.say : form.do
+      if (draft.trim()) setInput((prev) => prev || draft)
+      setForm(emptyForm())
+      return
+    }
+    if (form.npcId && !npcs.some((n) => n.id === form.npcId)) {
+      setForm((prev) => ({ ...prev, npcId: "" }))
+    }
+  }, [npcs, npcsReady, action, form.npcId, form.say, form.do])
 
   useEffect(() => {
     onSelectedNpcChange?.(action === "talk" && form.npcId ? form.npcId : null)
@@ -84,7 +100,11 @@ export const useComposer = ({
     try {
       await onSend(text, speakerName)
       setInput("")
-      setForm(emptyForm())
+      setForm((prev) =>
+        action === "talk" && prev.npcId === form.npcId
+          ? { ...emptyForm(), npcId: form.npcId }
+          : emptyForm(),
+      )
     } catch {
       /* keep input */
     }
