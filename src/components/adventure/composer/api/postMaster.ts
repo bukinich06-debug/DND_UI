@@ -1,6 +1,7 @@
 import type { IToolCallLog, MasterVerdict } from "@/components/shared/types"
 import { getTurnApiEnv, readApiError } from "./env"
 import type { IChatMessage } from "./postTurn"
+import { apiFetch } from "@/components/shared/api"
 
 interface IMasterAdjudicateResponse {
   verdict: MasterVerdict
@@ -36,7 +37,7 @@ export const postMaster = async ({
 }: IPostMasterParams): Promise<IMasterAdjudicateResponse> => {
   const { baseUrl, campaignId, playerId } = getTurnApiEnv()
   const url = new URL("/api/master", baseUrl)
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ campaignId, playerId, messages }),

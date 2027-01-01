@@ -723,5 +723,31 @@
     "itemReceived": "Received: {name}",
     "questAdded": "New quest: {title}",
     "questDone": "Quest completed: {title}"
+  },
+  "guest": {
+    "eyebrow": "One-shot",
+    "title": "Dusty Road",
+    "subtitle": "Enter the access code to start your own game. Each player gets a separate campaign.",
+    "codeLabel": "Access code",
+    "codePlaceholder": "Code from the host",
+    "start": "Start game",
+    "starting": "Creating game…",
+    "loading": "Loading…",
+    "invalidCode": "Invalid access code.",
+    "tooMany": "Too many attempts. Try again later.",
+    "unavailable": "The server is unavailable right now. Try again later.",
+    "network": "Could not reach the server.",
+    "rateLimited": "Turn or attempt limit reached. Try again later.",
+    "close": "Close",
+    "restart": "Start over",
+    "restartBusy": "Wait until the turn or combat ends",
+    "restartConfirm": "Start the one-shot over? Your current playthrough will be replaced with a new game.",
+    "restartYes": "Yes, start over",
+    "restarting": "Restarting…",
+    "restartFailed": "Could not start over. Try again.",
+    "cancel": "Cancel",
+    "copyLink": "Copy personal link",
+    "linkCopied": "Personal link copied (do not share it with others)",
+    "linkCopyFailed": "Could not copy the link."
   }
 }

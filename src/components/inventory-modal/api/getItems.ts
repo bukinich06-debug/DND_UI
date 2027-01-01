@@ -2,6 +2,7 @@ import { mapItem } from "../helpers/mapItem"
 import type { IApiItem } from "../types"
 import type { IInventoryItem } from "@/components/shared/types"
 import { getItemsApiEnv } from "./env"
+import { apiFetch } from "@/components/shared/api"
 
 interface IGetItemsParams {
   signal?: AbortSignal
@@ -17,7 +18,7 @@ export const getItems = async ({
   const url = new URL("/api/items", baseUrl)
   url.searchParams.set("playerId", playerId)
 
-  const res = await fetch(url, { signal })
+  const res = await apiFetch(url, { signal })
   if (!res.ok) throw new Error("Не удалось получить предметы игрока.")
 
   const data = (await res.json()) as IApiItem[]

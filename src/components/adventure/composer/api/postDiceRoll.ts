@@ -1,4 +1,5 @@
 import { getTurnApiEnv, readApiError } from "./env"
+import { apiFetch } from "@/components/shared/api"
 
 interface IDiceRoll {
   id: string
@@ -8,7 +9,7 @@ interface IDiceRoll {
 export const postDiceRoll = async (skill: string): Promise<IDiceRoll> => {
   const { baseUrl, campaignId, playerId } = getTurnApiEnv()
   const url = new URL("/api/dice-rolls", baseUrl)
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ campaignId, playerId, die: "d20", note: skill }),

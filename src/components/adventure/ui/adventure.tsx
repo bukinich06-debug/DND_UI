@@ -25,6 +25,7 @@ interface IAdventureProps {
   onOpenJournal: () => void
   onShopOpen?: (signal: IOpenShopSignal) => void
   onSendReady?: (send: (text: string) => Promise<void>, locked: boolean) => void
+  busy?: boolean
   onAddPurchaseNarrationReady?: (
     callback: (replies: ITurnReply[]) => Promise<void>,
     beginAwaiting: () => void,
@@ -45,6 +46,7 @@ export const Adventure = ({
   onShopOpen,
   onSendReady,
   onAddPurchaseNarrationReady,
+  busy = false,
 }: IAdventureProps) => {
   const [worldOpen, setWorldOpen] = useState(false)
   const {
@@ -103,6 +105,7 @@ export const Adventure = ({
         onJournal={onOpenJournal}
         locationEpoch={locationEpoch}
         campaign={campaign}
+        busy={busy}
       />
       <AdventureLog
         entries={entries}

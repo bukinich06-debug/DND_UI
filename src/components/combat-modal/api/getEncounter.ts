@@ -1,6 +1,7 @@
 import type { IApiEncounterResponse, ICombatOutcome, IEncounter } from "../types"
 import { getCombatApiEnv } from "./env"
 import { mapEncounter, mapOutcome } from "../helpers/mapEncounter"
+import { apiFetch } from "@/components/shared/api"
 
 interface IGetEncounterParams {
   signal?: AbortSignal
@@ -28,7 +29,7 @@ export const getEncounter = async ({
   url.searchParams.set("campaignId", campaignId)
   url.searchParams.set("playerId", playerId)
 
-  const res = await fetch(url, { signal })
+  const res = await apiFetch(url, { signal })
   if (!res.ok) throw new Error("Не удалось получить данные боя.")
 
   const data = (await res.json()) as IApiEncounterResponse

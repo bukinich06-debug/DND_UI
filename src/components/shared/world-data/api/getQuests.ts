@@ -1,4 +1,6 @@
+import { getGuestCampaignId } from "@/components/shared/guest-session"
 import type { IQuest, QuestStatus } from "../types"
+import { apiFetch } from "@/components/shared/api"
 
 interface IApiQuest {
   id: string
@@ -17,13 +19,13 @@ export const getQuests = async ({
   signal,
 }: { signal?: AbortSignal } = {}): Promise<IQuest[]> => {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL
-  const campaignId = process.env.NEXT_PUBLIC_COMPANY_ID || process.env.NEXT_PUBLIC_CAMPAIGN_ID
+  const campaignId = getGuestCampaignId()
   if (!baseUrl || !campaignId) return []
 
   const url = new URL("/api/quests", baseUrl)
   url.searchParams.set("campaignId", campaignId)
 
-  const res = await fetch(url, { signal })
+  const res = await apiFetch(url, { signal })
   if (!res.ok) return []
 
   const data = (await res.json()) as IApiQuest[]

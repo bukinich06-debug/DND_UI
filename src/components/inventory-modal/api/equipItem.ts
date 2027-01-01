@@ -1,5 +1,6 @@
 import type { EquipSlot } from "@/components/shared/types"
 import { getItemsApiEnv, readApiError } from "./env"
+import { apiFetch } from "@/components/shared/api"
 
 interface IEquipItemParams {
   itemId: string
@@ -9,7 +10,7 @@ interface IEquipItemParams {
 export const equipItem = async ({ itemId, slot }: IEquipItemParams) => {
   const { baseUrl } = getItemsApiEnv()
   const url = new URL("/api/items/equip", baseUrl)
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ itemId, slot }),

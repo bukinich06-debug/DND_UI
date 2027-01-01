@@ -1,5 +1,7 @@
+import { getGuestCampaignId, getGuestPlayerId } from "@/components/shared/guest-session"
 import type { IPurse } from "@/components/shared/types"
 import { cpToPurse } from "../helpers/cpToPurse"
+import { apiFetch } from "@/components/shared/api"
 
 interface IGetCoinsParams {
   signal?: AbortSignal
@@ -28,8 +30,8 @@ export const getCoins = async ({
 }: IGetCoinsParams = {}): Promise<ICoinsResult> => {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL
   const campaignId =
-    campaignIdOverride || process.env.NEXT_PUBLIC_COMPANY_ID
-  const playerId = playerIdOverride || process.env.NEXT_PUBLIC_PLAYER_ID
+    campaignIdOverride || getGuestCampaignId()
+  const playerId = playerIdOverride || getGuestPlayerId()
 
   if (!baseUrl || !campaignId || !playerId)
     throw new Error("Не заданы переменные окружения для запроса монет.")
@@ -38,7 +40,7 @@ export const getCoins = async ({
   url.searchParams.set("campaignId", campaignId)
   url.searchParams.set("playerId", playerId)
 
-  const res = await fetch(url, { signal })
+  const res = await apiFetch(url, { signal })
   if (!res.ok) throw new Error("Не удалось получить баланс монет.")
 
   const data = (await res.json()) as ICoinBalance

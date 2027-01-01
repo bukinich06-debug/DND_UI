@@ -1,5 +1,6 @@
 import type { ITurnReply, IOpenShopSignal } from "@/components/shared/types"
 import { getTurnApiEnv, readApiError } from "./env"
+import { apiFetch } from "@/components/shared/api"
 
 export interface IChatMessage {
   role: "user" | "assistant"
@@ -57,7 +58,7 @@ export const postTurn = async ({
 }: IPostTurnParams): Promise<ITurnResult> => {
   const { baseUrl, campaignId, playerId } = getTurnApiEnv()
   const url = new URL("/api/turn", baseUrl)
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

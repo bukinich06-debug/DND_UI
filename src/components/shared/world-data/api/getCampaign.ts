@@ -1,4 +1,6 @@
+import { getGuestCampaignId } from "@/components/shared/guest-session"
 import type { ICampaignInfo, TimeOfDay } from "../types"
+import { apiFetch } from "@/components/shared/api"
 
 interface IApiCampaign {
   id: string
@@ -21,11 +23,11 @@ export const getCampaign = async ({
   signal,
 }: { signal?: AbortSignal } = {}): Promise<ICampaignInfo | null> => {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL
-  const campaignId = process.env.NEXT_PUBLIC_COMPANY_ID || process.env.NEXT_PUBLIC_CAMPAIGN_ID
+  const campaignId = getGuestCampaignId()
   if (!baseUrl || !campaignId) return null
 
   const url = new URL(`/api/campaigns/${encodeURIComponent(campaignId)}`, baseUrl)
-  const res = await fetch(url, { signal })
+  const res = await apiFetch(url, { signal })
   if (!res.ok) return null
 
   const data = (await res.json()) as IApiCampaign
