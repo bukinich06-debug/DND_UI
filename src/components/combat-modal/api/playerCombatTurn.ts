@@ -7,6 +7,7 @@ import type {
 } from "../types"
 import { getCombatApiEnv } from "./env"
 import { mapEncounter, mapOutcome } from "../helpers/mapEncounter"
+import { apiFetch } from "@/components/shared/api"
 
 interface IPlayerCombatTurnParams {
   encounterId: string
@@ -72,7 +73,7 @@ export const playerCombatTurn = async ({
   const url = new URL("/api/encounter/player-turn", baseUrl)
 
   try {
-    const res = await fetch(url, {
+    const res = await apiFetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

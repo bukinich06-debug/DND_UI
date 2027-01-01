@@ -1,5 +1,5 @@
-import { AppLayout } from "@/components/app-layout"
+import { GuestGate } from "@/components/guest-gate"
 
 export default function HomePage() {
-  return <AppLayout />
+  return <GuestGate />
 }

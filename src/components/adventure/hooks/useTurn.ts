@@ -18,6 +18,11 @@ import {
   type ITurnResume,
 } from "../composer/api/postTurn"
 import { useCheckDice } from "../check-dice"
+import {
+  getGuestCampaignId,
+  readTurnLog,
+  writeTurnLog,
+} from "@/components/shared/guest-session"
 import { assistantChatText } from "../composer/helpers/assistantChatText"
 
 const withId = (reply: ITurnReply): ILogEntry => ({
@@ -89,6 +94,28 @@ export const useTurn = ({
   const [sending, setSending] = useState(false)
   const [thinkingSpeaker, setThinkingSpeaker] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [logCampaignId, setLogCampaignId] = useState<string | null>(null)
+
+  // Восстановление журнала после перезагрузки страницы (только на клиенте).
+  useEffect(() => {
+    const campaignId = getGuestCampaignId()
+    const saved = readTurnLog(campaignId) as
+      | { entries?: unknown; messages?: unknown; pending?: unknown }
+      | null
+    if (saved && typeof saved === "object") {
+      if (Array.isArray(saved.entries)) setEntries(saved.entries as ILogEntry[])
+      if (Array.isArray(saved.messages))
+        setMessages(saved.messages as IChatMessage[])
+      if (saved.pending && typeof saved.pending === "object")
+        setPending(saved.pending as IPendingCheck)
+    }
+    setLogCampaignId(campaignId)
+  }, [])
+
+  useEffect(() => {
+    if (logCampaignId === null) return
+    writeTurnLog(logCampaignId, { entries, messages, pending })
+  }, [logCampaignId, entries, messages, pending])
 
   const beginAwaiting = useCallback(() => {
     awaitingDepthRef.current += 1

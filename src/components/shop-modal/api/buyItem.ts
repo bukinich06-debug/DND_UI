@@ -1,4 +1,5 @@
 import { getShopApiEnv, readApiError } from "./env"
+import { apiFetch } from "@/components/shared/api"
 
 interface IBuyItemLine {
   itemId: string
@@ -27,7 +28,7 @@ export const buyItem = async ({
 
   const url = new URL(`/api/shop/${npcId}/buy`, baseUrl)
 
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

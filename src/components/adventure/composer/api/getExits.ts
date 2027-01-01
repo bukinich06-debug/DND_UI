@@ -1,5 +1,6 @@
 import type { IComposerExit } from "../types"
 import { getTurnApiEnv, readApiError } from "./env"
+import { apiFetch } from "@/components/shared/api"
 
 interface ILocation {
   id: string
@@ -28,8 +29,8 @@ export const getExits = async ({
   locsUrl.searchParams.set("campaignId", campaignId)
 
   const [placeRes, locsRes] = await Promise.all([
-    fetch(placeUrl, { signal }),
-    fetch(locsUrl, { signal }),
+    apiFetch(placeUrl, { signal }),
+    apiFetch(locsUrl, { signal }),
   ])
 
   if (!placeRes.ok)

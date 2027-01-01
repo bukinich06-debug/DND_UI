@@ -1,6 +1,7 @@
 import type { ITurnReply } from "@/components/shared/types"
 import { getTurnApiEnv } from "@/components/adventure/composer/api/env"
 import type { ITurnResult } from "@/components/adventure/composer/api/postTurn"
+import { apiFetch } from "@/components/shared/api"
 
 interface IPostPurchaseNarrationParams {
   npcId: string
@@ -45,7 +46,7 @@ export const postPurchaseNarration = async ({
 
   const url = new URL("/api/turn", baseUrl)
 
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

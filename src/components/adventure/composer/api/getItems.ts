@@ -1,5 +1,6 @@
 import type { IComposerItem } from "../types"
 import { getTurnApiEnv, readApiError } from "./env"
+import { apiFetch } from "@/components/shared/api"
 
 interface IApiItem {
   id: string
@@ -17,7 +18,7 @@ export const getItems = async ({
   const { baseUrl, playerId } = getTurnApiEnv()
   const url = new URL("/api/items", baseUrl)
   url.searchParams.set("playerId", playerId)
-  const res = await fetch(url, { signal })
+  const res = await apiFetch(url, { signal })
   if (!res.ok)
     throw new Error(await readApiError(res, "Не удалось получить предметы."))
   const data = (await res.json()) as IApiItem[]

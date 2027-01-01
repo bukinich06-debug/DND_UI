@@ -19,6 +19,7 @@ import {
   type IActiveCombatState,
 } from "@/components/shared/world-data"
 import { useShell } from "../hooks/useShell"
+import { getGuestPlayerId } from "@/components/shared/guest-session"
 
 export const AppLayout = () => {
   const tSidebar = useTranslations("sidebar")
@@ -92,7 +93,7 @@ export const AppLayout = () => {
     bumpWorld()
   }, [setShopSignal, bumpWorld])
 
-  const playerId = process.env.NEXT_PUBLIC_PLAYER_ID ?? ""
+  const playerId = getGuestPlayerId()
 
   return (
     <PurseProvider>
@@ -117,6 +118,7 @@ export const AppLayout = () => {
           onCheckDiceActiveChange={setCheckDiceActive}
           onOpenJournal={() => setJournalOpen(true)}
           onShopOpen={(signal: IOpenShopSignal) => setShopSignal(signal)}
+          busy={adventureLocked || Boolean(combatState?.active)}
           onSendReady={handleSendReady}
           onAddPurchaseNarrationReady={(callback, begin, end) => {
             setAddPurchaseNarration(() => callback)

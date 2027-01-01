@@ -6,6 +6,7 @@ import type {
 } from "../types"
 import { getCombatApiEnv } from "./env"
 import { mapEncounter, mapOutcome } from "../helpers/mapEncounter"
+import { apiFetch } from "@/components/shared/api"
 
 interface IEndPlayerTurnParams {
   signal?: AbortSignal
@@ -41,7 +42,7 @@ export const endPlayerTurn = async ({
 
   const url = new URL("/api/encounter/end-turn", baseUrl)
 
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ campaignId, playerId }),

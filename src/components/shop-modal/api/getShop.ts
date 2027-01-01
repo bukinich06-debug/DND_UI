@@ -1,5 +1,6 @@
 import type { IApiShopData, IShopData } from "../types"
 import { getShopApiEnv } from "./env"
+import { apiFetch } from "@/components/shared/api"
 
 interface IGetShopParams {
   npcId: string
@@ -17,7 +18,7 @@ export const getShop = async ({
   const url = new URL(`/api/shop/${npcId}`, baseUrl)
   url.searchParams.set("playerId", playerId)
 
-  const res = await fetch(url, { signal })
+  const res = await apiFetch(url, { signal })
   if (!res.ok) throw new Error("Не удалось получить товары торговца.")
 
   const data = (await res.json()) as IApiShopData

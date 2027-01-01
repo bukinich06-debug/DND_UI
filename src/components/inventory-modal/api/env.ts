@@ -1,6 +1,7 @@
+import { getGuestPlayerId } from "@/components/shared/guest-session"
 export const getItemsApiEnv = (playerId?: string) => {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL
-  const id = playerId || process.env.NEXT_PUBLIC_PLAYER_ID
+  const id = playerId || getGuestPlayerId()
   if (!baseUrl || !id)
     throw new Error("Не заданы переменные окружения для запроса предметов.")
   return { baseUrl, playerId: id }

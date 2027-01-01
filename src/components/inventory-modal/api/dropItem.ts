@@ -1,4 +1,5 @@
 import { getItemsApiEnv, readApiError } from "./env"
+import { apiFetch } from "@/components/shared/api"
 
 interface IDropItemParams {
   itemId: string
@@ -8,7 +9,7 @@ interface IDropItemParams {
 export const dropItem = async ({ itemId, playerId: playerIdOverride }: IDropItemParams) => {
   const { baseUrl, playerId } = getItemsApiEnv(playerIdOverride)
   const url = new URL("/api/items/drop", baseUrl)
-  const res = await fetch(url, {
+  const res = await apiFetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ itemId, playerId }),

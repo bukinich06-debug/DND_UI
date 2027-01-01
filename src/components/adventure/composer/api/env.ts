@@ -1,7 +1,8 @@
+import { getGuestCampaignId, getGuestPlayerId } from "@/components/shared/guest-session"
 export const getTurnApiEnv = () => {
   const baseUrl = process.env.NEXT_PUBLIC_API_URL
-  const campaignId = process.env.NEXT_PUBLIC_COMPANY_ID
-  const playerId = process.env.NEXT_PUBLIC_PLAYER_ID
+  const campaignId = getGuestCampaignId()
+  const playerId = getGuestPlayerId()
   if (!baseUrl || !campaignId || !playerId)
     throw new Error("Не заданы переменные окружения для хода.")
   return { baseUrl, campaignId, playerId }
